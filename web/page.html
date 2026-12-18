@@ -229,6 +229,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 :root[data-world="desert"], .zone[data-world="desert"] { --spark-a: #f2a516; --spark-b: #e2582b; --trail: rgba(242, 165, 22, 0.16); }
 :root[data-world="aurora"], .zone[data-world="aurora"] { --spark-a: #a855f7; --spark-b: #ec4899; --trail: rgba(168, 85, 247, 0.15); }
 :root[data-world="volcano"], .zone[data-world="volcano"] { --spark-a: #ff5a1f; --spark-b: #c81e1e; --trail: rgba(255, 90, 31, 0.15); }
+:root[data-world="jungle"], .zone[data-world="jungle"] { --spark-a: #22a845; --spark-b: #d9a400; --trail: rgba(34, 168, 69, 0.15); }
+:root[data-world="cosmos"], .zone[data-world="cosmos"] { --spark-a: #4f7bff; --spark-b: #c04cff; --trail: rgba(79, 123, 255, 0.16); }
 :root[data-world] body { background-image: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--spark-a) 14%, transparent), transparent 70%); background-attachment: fixed; }
 :root[data-contrast="high"][data-world] body { background-image: none; }
 .win.world-done { border: 2px solid var(--spark-a); box-shadow: 0 12px 40px color-mix(in srgb, var(--spark-a) 35%, transparent); }
@@ -249,7 +251,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .ladder-tag { font: 600 0.7rem var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
 .ladder-tag[hidden] { display: none; }
 .pill { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 0.85rem var(--body); cursor: pointer; }
-.steps { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .steps i { height: 6px; border-radius: 3px; background: var(--line); }
 .steps i.done { background: color-mix(in srgb, var(--spark-b) calc(var(--k) * 100%), var(--spark-a)); }
 .steps i.cur { background: var(--ink); }
@@ -272,7 +274,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 /* Each world is its own terrain, with level spots that fit it: meadow clearings, ocean islands, desert oases,
-   ice floes under the aurora, rock islands in lava. --ga/--gb: ground; --tex: texture; --spot/--rim/--halo:
+   ice floes under the aurora, rock islands in lava, jungle clearings, planets in space. --ga/--gb: ground; --tex: texture; --spot/--rim/--halo:
    an unsolved spot, its edge and the ring around it; --route: the dotted trail; --ink: numbers on a spot. */
 .zone { --dim: 0.5; position: relative; padding: 0 max(8px, env(safe-area-inset-right, 0px)) 22px max(8px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column-reverse; isolation: isolate; }
 .zone::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tex), linear-gradient(180deg, var(--ga), var(--gb)); }
@@ -298,6 +300,14 @@ button:disabled { opacity: 0.45; cursor: default; }
 .zone[data-world="volcano"] {
   --dim: 0.8; --ga: #2b1611; --gb: #43211a; --spot: #6a4c43; --rim: #2a1a16; --halo: rgba(255, 106, 42, 0.55); --route: rgba(255, 170, 90, 0.75); --ink: #fff1e6;
   --tex: radial-gradient(40px 14px at 30% 50%, #ff6a2a40 30%, transparent 70%) 0 0 / 160px 120px, radial-gradient(30px 10px at 80% 20%, #ffb3402e 30%, transparent 70%) 0 0 / 200px 150px;
+}
+.zone[data-world="jungle"] {
+  --dim: 0.65; --ga: #1f6b35; --gb: #2f8f45; --spot: #e9d9a6; --rim: #6b4a22; --halo: rgba(255, 230, 140, 0.35); --route: rgba(255, 240, 200, 0.6); --ink: #2d3b12;
+  --tex: radial-gradient(22px 9px at 25% 40%, #0e4a2266 40%, transparent 70%) 0 0 / 110px 90px, radial-gradient(16px 7px at 70% 70%, #8fd16a44 40%, transparent 70%) 0 0 / 140px 120px, radial-gradient(3px 3px at 50% 20%, #ff5d8f 50%, transparent 60%) 0 0 / 120px 110px;
+}
+.zone[data-world="cosmos"] {
+  --dim: 0.85; --ga: #070a1f; --gb: #1a1446; --spot: #c9c2ff; --rim: #6f63d9; --halo: rgba(150, 130, 255, 0.45); --route: rgba(200, 190, 255, 0.6); --ink: #1a1446;
+  --tex: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 60%) 0 0 / 50px 60px, radial-gradient(1px 1px at 70% 80%, #fffa 50%, transparent 60%) 0 0 / 37px 43px, radial-gradient(80px 40px at 30% 50%, #7b4dff22 30%, transparent 70%) 0 0 / 260px 220px;
 }
 .zone-head {
   position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; margin: 0 auto;
@@ -687,20 +697,27 @@ button:disabled { opacity: 0.45; cursor: default; }
     { id: 'medium', n: 6, opts: { clues: 0.9 } },
     { id: 'hard', n: 7, opts: { clues: 0.5, walls: 2 } },
   ];
-  // Ladder: five themed worlds of WORLD_LEVELS levels, one grid size each. Within a world each level
-  // starts with fewer numbers and more walls. Finishing a world unlocks the next. Levels are the same for everyone.
+  // Ladder: seven themed worlds, one grid size each (150 levels in all). Within a world each level starts with
+  // fewer numbers and more walls. Finishing a world unlocks the next. Levels are the same for everyone.
+  // levels: levels in the world; clues: [first, last] clue factor; walls: extra walls added by the last level.
+  // The two big worlds start with more numbers and walls so their levels stay quick to build and to solve.
   const WORLDS = [
     // mover: marks the next level on the map; deco: scattered over that world's terrain.
-    { id: 'meadow', icon: '🌿', n: 4, mover: '🐑', deco: ['🌼', '🌳', '🌷', '🍄'] },
-    { id: 'ocean', icon: '🌊', n: 5, mover: '⛵', deco: ['🐚', '🐠', '🐬', '🪸'] },
-    { id: 'desert', icon: '🏜️', n: 6, mover: '🐪', deco: ['🌵', '🦂', '🌵', '🪨'] },
-    { id: 'aurora', icon: '🌌', n: 7, mover: '🛷', deco: ['❄️', '🐧', '✨', '🏔️'] },
-    { id: 'volcano', icon: '🌋', n: 8, mover: '🐉', deco: ['🔥', '🪨', '💎', '🔥'] },
+    { id: 'meadow', icon: '🌿', n: 4, levels: 20, mover: '🐑', deco: ['🌼', '🌳', '🌷', '🍄'] },
+    { id: 'ocean', icon: '🌊', n: 5, levels: 20, mover: '⛵', deco: ['🐚', '🐠', '🐬', '🪸'] },
+    { id: 'desert', icon: '🏜️', n: 6, levels: 20, mover: '🐪', deco: ['🌵', '🦂', '🌵', '🪨'] },
+    { id: 'aurora', icon: '🌌', n: 7, levels: 20, mover: '🛷', deco: ['❄️', '🐧', '✨', '🏔️'] },
+    { id: 'volcano', icon: '🌋', n: 8, levels: 20, mover: '🐉', deco: ['🔥', '🪨', '💎', '🔥'] },
+    { id: 'jungle', icon: '🌴', n: 9, levels: 25, clues: [1.4, 0.8], walls: 6, mover: '🐒', deco: ['🦜', '🌺', '🐸', '🍌'] },
+    { id: 'cosmos', icon: '🪐', n: 10, levels: 25, clues: [1.8, 1.1], walls: 6, mover: '🚀', deco: ['⭐', '🌙', '☄️', '🛰️'] },
   ];
-  const WORLD_LEVELS = 20, LADDER_TOTAL = WORLDS.length * WORLD_LEVELS;
+  // WORLD_START[w]: Ladder levels before world w, so world w level l is overall level WORLD_START[w] + l.
+  const WORLD_START = WORLDS.map((_, w) => WORLDS.slice(0, w).reduce((a, x) => a + x.levels, 0));
+  const LADDER_TOTAL = WORLD_START[WORLDS.length - 1] + WORLDS[WORLDS.length - 1].levels;
+  const worldLevels = (w) => WORLDS[w].levels;
   function worldSpec(w, l) {
-    const t = (l - 1) / (WORLD_LEVELS - 1);
-    return { n: WORLDS[w].n, opts: { clues: 1.3 - 0.8 * t, walls: Math.round(2 * t) } };
+    const wd = WORLDS[w], c = wd.clues || [1.3, 0.5], t = (l - 1) / (wd.levels - 1);
+    return { n: wd.n, opts: { clues: c[0] - (c[0] - c[1]) * t, walls: Math.round((wd.walls || 2) * t) } };
   }
   // Endless: random puzzles with no cap. A run counts puzzles solved in a row; skipping one ends it.
   // Each puzzle's difficulty is picked at random from its seed, so a run mixes all four.
@@ -755,7 +772,7 @@ button:disabled { opacity: 0.45; cursor: default; }
       energy_out: 'Out of energy', energy_text: 'Each Ladder level uses 1 ⚡. Next ⚡ in {time}.', energy_watch: 'Watch ad · +{n} ⚡', energy_daily: 'Play Daily', energy_label: 'Energy: {n} of {max}', energy_next: 'Next ⚡ in {time}',
       version: 'Version {v}', version_web: 'Web version · {v}',
       back_exit: 'Press back again to exit',
-      world_meadow: 'Meadow', world_ocean: 'Ocean', world_desert: 'Desert', world_aurora: 'Aurora', world_volcano: 'Volcano', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} complete!', enter_world: 'Enter {world}', replay_worlds: 'Replay worlds', worlds_group: 'Ladder worlds', locked: 'locked',
+      world_meadow: 'Meadow', world_ocean: 'Ocean', world_desert: 'Desert', world_aurora: 'Aurora', world_volcano: 'Volcano', world_jungle: 'Jungle', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} complete!', enter_world: 'Enter {world}', replay_worlds: 'Replay worlds', worlds_group: 'Ladder worlds', locked: 'locked',
       levels: 'Levels', soon: 'More levels coming soon', soon_desc: 'New worlds are on their way.', unlock_after: 'Finish {world} to unlock', level_of: 'Level {level} of {total}', replay: 'Replay', overall: '{n}/{total} overall', best: 'Best {time}', new_best: 'New best!', current: 'next up',
       play_games: 'Google Play Games', games_on: 'Achievements and leaderboard times are saved to your Play Games profile.', games_failed: "Couldn't connect to Play Games. Check that you're signed in to Google Play, then try again.",
       games_off: 'Sign in to earn achievements and compare your times on leaderboards.', games_signin: 'Sign in', achievements: 'Achievements', leaderboards: 'Leaderboards',
@@ -803,7 +820,7 @@ button:disabled { opacity: 0.45; cursor: default; }
       energy_out: 'Enerjin bitti', energy_text: 'Her Merdiven seviyesi 1 ⚡ harcar. Sonraki ⚡ {time} sonra.', energy_watch: 'Reklam izle · +{n} ⚡', energy_daily: 'Günlük oyna', energy_label: 'Enerji: {n}/{max}', energy_next: 'Sonraki ⚡ {time} sonra',
       version: 'Sürüm {v}', version_web: 'Web sürümü · {v}',
       back_exit: 'Çıkmak için tekrar geri basın',
-      world_meadow: 'Çayır', world_ocean: 'Okyanus', world_desert: 'Çöl', world_aurora: 'Kutup Işığı', world_volcano: 'Volkan', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} tamamlandı!', enter_world: '{world} dünyasına geç', replay_worlds: 'Dünyaları tekrar oyna', worlds_group: 'Merdiven dünyaları', locked: 'kilitli',
+      world_meadow: 'Çayır', world_ocean: 'Okyanus', world_desert: 'Çöl', world_aurora: 'Kutup Işığı', world_volcano: 'Volkan', world_jungle: 'Orman', world_cosmos: 'Uzay', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} tamamlandı!', enter_world: '{world} dünyasına geç', replay_worlds: 'Dünyaları tekrar oyna', worlds_group: 'Merdiven dünyaları', locked: 'kilitli',
       levels: 'Seviyeler', soon: 'Yeni seviyeler çok yakında', soon_desc: 'Yeni dünyalar yolda.', unlock_after: 'Açmak için {world} dünyasını bitir', level_of: 'Seviye {level} / {total}', replay: 'Tekrar', overall: 'Toplam {n}/{total}', best: 'En iyi {time}', new_best: 'Yeni rekor!', current: 'sıradaki',
       play_games: 'Google Play Oyunlar', games_on: 'Başarımların ve sıralama sürelerin Play Oyunlar profiline kaydedilir.', games_failed: 'Play Oyunlar\'a bağlanılamadı. Google Play\'de oturum açtığından emin olup tekrar dene.',
       games_off: 'Başarım kazanmak ve sürelerini sıralamalarda karşılaştırmak için oturum aç.', games_signin: 'Oturum aç', achievements: 'Başarımlar', leaderboards: 'Sıralamalar',
@@ -851,7 +868,7 @@ button:disabled { opacity: 0.45; cursor: default; }
       energy_out: 'Sin energía', energy_text: 'Cada nivel de Escalera usa 1 ⚡. Próximo ⚡ en {time}.', energy_watch: 'Ver anuncio · +{n} ⚡', energy_daily: 'Jugar el diario', energy_label: 'Energía: {n} de {max}', energy_next: 'Próximo ⚡ en {time}',
       version: 'Versión {v}', version_web: 'Versión web · {v}',
       back_exit: 'Pulsa atrás otra vez para salir',
-      world_meadow: 'Pradera', world_ocean: 'Océano', world_desert: 'Desierto', world_aurora: 'Aurora', world_volcano: 'Volcán', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '¡{world} completado!', enter_world: 'Entrar en {world}', replay_worlds: 'Repetir mundos', worlds_group: 'Mundos de la escalera', locked: 'bloqueado',
+      world_meadow: 'Pradera', world_ocean: 'Océano', world_desert: 'Desierto', world_aurora: 'Aurora', world_volcano: 'Volcán', world_jungle: 'Selva', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '¡{world} completado!', enter_world: 'Entrar en {world}', replay_worlds: 'Repetir mundos', worlds_group: 'Mundos de la escalera', locked: 'bloqueado',
       levels: 'Niveles', soon: 'Pronto habrá más niveles', soon_desc: 'Nuevos mundos en camino.', unlock_after: 'Completa {world} para desbloquear', level_of: 'Nivel {level} de {total}', replay: 'Repetición', overall: '{n}/{total} en total', best: 'Mejor {time}', new_best: '¡Nuevo récord!', current: 'siguiente',
       play_games: 'Google Play Juegos', games_on: 'Tus logros y tiempos de las clasificaciones se guardan en tu perfil de Play Juegos.', games_failed: 'No se pudo conectar con Play Juegos. Comprueba que has iniciado sesión en Google Play y vuelve a intentarlo.',
       games_off: 'Inicia sesión para conseguir logros y comparar tus tiempos en las clasificaciones.', games_signin: 'Iniciar sesión', achievements: 'Logros', leaderboards: 'Clasificaciones',
@@ -899,7 +916,7 @@ button:disabled { opacity: 0.45; cursor: default; }
       energy_out: 'Keine Energie', energy_text: 'Jede Leiter-Stufe kostet 1 ⚡. Nächster ⚡ in {time}.', energy_watch: 'Werbung ansehen · +{n} ⚡', energy_daily: 'Tagesrätsel spielen', energy_label: 'Energie: {n} von {max}', energy_next: 'Nächster ⚡ in {time}',
       version: 'Version {v}', version_web: 'Web-Version · {v}',
       back_exit: 'Zum Beenden erneut Zurück drücken',
-      world_meadow: 'Wiese', world_ocean: 'Ozean', world_desert: 'Wüste', world_aurora: 'Polarlicht', world_volcano: 'Vulkan', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} geschafft!', enter_world: 'Weiter zu {world}', replay_worlds: 'Welten wiederholen', worlds_group: 'Leiter-Welten', locked: 'gesperrt',
+      world_meadow: 'Wiese', world_ocean: 'Ozean', world_desert: 'Wüste', world_aurora: 'Polarlicht', world_volcano: 'Vulkan', world_jungle: 'Dschungel', world_cosmos: 'Kosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} geschafft!', enter_world: 'Weiter zu {world}', replay_worlds: 'Welten wiederholen', worlds_group: 'Leiter-Welten', locked: 'gesperrt',
       levels: 'Stufen', soon: 'Weitere Stufen folgen bald', soon_desc: 'Neue Welten sind unterwegs.', unlock_after: 'Schließe {world} ab, um freizuschalten', level_of: 'Stufe {level} von {total}', replay: 'Wiederholung', overall: '{n}/{total} gesamt', best: 'Bestzeit {time}', new_best: 'Neue Bestzeit!', current: 'als Nächstes',
       play_games: 'Google Play Spiele', games_on: 'Erfolge und Bestenlisten-Zeiten werden in deinem Play Spiele-Profil gespeichert.', games_failed: 'Keine Verbindung zu Play Spiele. Prüfe, ob du bei Google Play angemeldet bist, und versuche es noch einmal.',
       games_off: 'Melde dich an, um Erfolge zu sammeln und deine Zeiten in Bestenlisten zu vergleichen.', games_signin: 'Anmelden', achievements: 'Erfolge', leaderboards: 'Bestenlisten',
@@ -947,7 +964,7 @@ button:disabled { opacity: 0.45; cursor: default; }
       energy_out: 'Plus d\'énergie', energy_text: 'Chaque niveau de l\'Échelle coûte 1 ⚡. Prochain ⚡ dans {time}.', energy_watch: 'Voir une pub · +{n} ⚡', energy_daily: 'Jouer au défi du jour', energy_label: 'Énergie : {n} sur {max}', energy_next: 'Prochain ⚡ dans {time}',
       version: 'Version {v}', version_web: 'Version web · {v}',
       back_exit: 'Appuyez à nouveau sur retour pour quitter',
-      world_meadow: 'Prairie', world_ocean: 'Océan', world_desert: 'Désert', world_aurora: 'Aurore', world_volcano: 'Volcan', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} terminé !', enter_world: 'Entrer dans {world}', replay_worlds: 'Rejouer les mondes', worlds_group: 'Mondes de l\'Échelle', locked: 'verrouillé',
+      world_meadow: 'Prairie', world_ocean: 'Océan', world_desert: 'Désert', world_aurora: 'Aurore', world_volcano: 'Volcan', world_jungle: 'Jungle', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} terminé !', enter_world: 'Entrer dans {world}', replay_worlds: 'Rejouer les mondes', worlds_group: 'Mondes de l\'Échelle', locked: 'verrouillé',
       levels: 'Niveaux', soon: 'D\'autres niveaux arrivent bientôt', soon_desc: 'De nouveaux mondes sont en route.', unlock_after: 'Terminez {world} pour débloquer', level_of: 'Niveau {level} sur {total}', replay: 'Rejeu', overall: '{n}/{total} au total', best: 'Record {time}', new_best: 'Nouveau record !', current: 'à suivre',
       play_games: 'Google Play Jeux', games_on: 'Vos succès et vos temps de classement sont enregistrés dans votre profil Play Jeux.', games_failed: 'Impossible de se connecter à Play Jeux. Vérifiez que vous êtes connecté à Google Play, puis réessayez.',
       games_off: 'Connectez-vous pour obtenir des succès et comparer vos temps dans les classements.', games_signin: 'Se connecter', achievements: 'Succès', leaderboards: 'Classements',
@@ -995,7 +1012,7 @@ button:disabled { opacity: 0.45; cursor: default; }
       energy_out: 'Sem energia', energy_text: 'Cada nível da Escada usa 1 ⚡. Próximo ⚡ em {time}.', energy_watch: 'Ver anúncio · +{n} ⚡', energy_daily: 'Jogar o diário', energy_label: 'Energia: {n} de {max}', energy_next: 'Próximo ⚡ em {time}',
       version: 'Versão {v}', version_web: 'Versão web · {v}',
       back_exit: 'Toque em voltar de novo para sair',
-      world_meadow: 'Campina', world_ocean: 'Oceano', world_desert: 'Deserto', world_aurora: 'Aurora', world_volcano: 'Vulcão', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} concluído!', enter_world: 'Entrar em {world}', replay_worlds: 'Jogar mundos de novo', worlds_group: 'Mundos da escada', locked: 'bloqueado',
+      world_meadow: 'Campina', world_ocean: 'Oceano', world_desert: 'Deserto', world_aurora: 'Aurora', world_volcano: 'Vulcão', world_jungle: 'Selva', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} concluído!', enter_world: 'Entrar em {world}', replay_worlds: 'Jogar mundos de novo', worlds_group: 'Mundos da escada', locked: 'bloqueado',
       levels: 'Níveis', soon: 'Mais níveis em breve', soon_desc: 'Novos mundos a caminho.', unlock_after: 'Conclua {world} para desbloquear', level_of: 'Nível {level} de {total}', replay: 'Repetindo', overall: '{n}/{total} no total', best: 'Recorde {time}', new_best: 'Novo recorde!', current: 'próximo',
       play_games: 'Google Play Games', games_on: 'Suas conquistas e tempos dos placares ficam salvos no seu perfil do Play Games.', games_failed: 'Não foi possível conectar ao Play Games. Confira se você entrou no Google Play e tente de novo.',
       games_off: 'Entre para ganhar conquistas e comparar seus tempos nos placares.', games_signin: 'Entrar', achievements: 'Conquistas', leaderboards: 'Placares',
@@ -1105,20 +1122,27 @@ button:disabled { opacity: 0.45; cursor: default; }
     // world with the same grid size, keeping the position within it.
     const old = store.get('ladderLevel', 1), starts = [1, 4, 11, 21, 36];
     let band = 0; while (band < 4 && old >= starts[band + 1]) band++;
-    store.set('ladderLevel', band * WORLD_LEVELS + Math.min(old - starts[band] + 1, WORLD_LEVELS));
+    store.set('ladderLevel', WORLD_START[band] + Math.min(old - starts[band] + 1, worldLevels(band)));
     store.set('ladderV', 2);
   }
   let level = store.get('ladderLevel', 1);
-  const furthestWorld = () => Math.min(WORLDS.length - 1, Math.floor((level - 1) / WORLD_LEVELS));
+  // The world holding the next level to solve (the last world once everything is solved).
+  const furthestWorld = () => { let w = 0; while (w < WORLDS.length - 1 && level > WORLD_START[w + 1]) w++; return w; };
+  if (store.get('ladderV', 1) < 3) {
+    // The Ladder grew from 100 to 150 levels: players who had finished all 100 move on to the first new world
+    // (finishing the last world used to send them back to replays of the first).
+    if (level === 101) store.set('world', 5);
+    store.set('ladderV', 3);
+  }
   let world = Math.min(store.get('world', furthestWorld()), furthestWorld());
   // True while the world on screen still has unsolved levels; its next one is frontierLevel().
   const inFrontier = () => world === furthestWorld() && level <= LADDER_TOTAL;
-  const frontierLevel = () => (level - 1) % WORLD_LEVELS + 1;
+  const frontierLevel = () => level - WORLD_START[furthestWorld()];
   // Levels solved in world w.
-  const solvedIn = (w) => Math.max(0, Math.min(WORLD_LEVELS, level - 1 - w * WORLD_LEVELS));
+  const solvedIn = (w) => Math.max(0, Math.min(worldLevels(w), level - 1 - WORLD_START[w]));
   // A solved level of the unfinished world, picked from the Levels sheet to play again (not kept across restarts).
   let pickLevel = null;
-  // { w, l, current }: the world and level (1..WORLD_LEVELS) on screen; current is false for a replay.
+  // { w, l, current }: the world and level (1..worldLevels(w)) on screen; current is false for a replay.
   function ladderPos() {
     if (inFrontier()) {
       if (pickLevel && pickLevel < frontierLevel()) return { w: world, l: pickLevel, current: false };
@@ -1584,11 +1608,12 @@ button:disabled { opacity: 0.45; cursor: default; }
     $('ladder-icon').textContent = wd.icon;
     $('ladder-world').textContent = worldName(p.w);
     $('ladder-replay').hidden = p.current;
-    $('ladder-steps').innerHTML = Array.from({ length: WORLD_LEVELS }, (_, i) => {
+    const wl = worldLevels(p.w);
+    $('ladder-steps').innerHTML = Array.from({ length: wl }, (_, i) => {
       const l = i + 1, cls = (l <= done ? 'done' : l === done + 1 && inFrontier() ? 'cur' : '') + (l === p.l ? ' here' : '');
-      return `<i class="${cls.trim()}" style="--k:${(i / (WORLD_LEVELS - 1)).toFixed(3)}"></i>`;
+      return `<i class="${cls.trim()}" style="--k:${(i / (wl - 1)).toFixed(3)}"></i>`;
     }).join('');
-    $('ladder-level').innerHTML = `<b>${t('level_of', { level: p.l, total: WORLD_LEVELS })}</b> · ${wd.n}×${wd.n}`;
+    $('ladder-level').innerHTML = `<b>${t('level_of', { level: p.l, total: wl })}</b> · ${wd.n}×${wd.n}`;
     $('ladder-total').textContent = t('overall', { n: Math.min(level - 1, LADDER_TOTAL), total: LADDER_TOTAL });
   }
 
@@ -1603,7 +1628,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   }
   const SHAPES = ['48% 52% 44% 56% / 56% 42% 58% 44%', '58% 42% 52% 48% / 46% 56% 44% 54%', '44% 56% 60% 40% / 52% 48% 52% 48%', '52% 48% 42% 58% / 60% 44% 56% 40%'];
   function openLevels() {
-    const p = ladderPos(), here = p.w * WORLD_LEVELS + p.l, scroll = $('map-scroll');
+    const p = ladderPos(), here = WORLD_START[p.w] + p.l, scroll = $('map-scroll');
     $('levels-sub').textContent = t('overall', { n: Math.min(level - 1, LADDER_TOTAL), total: LADDER_TOTAL });
     scroll.innerHTML = `<div class="soon"><div aria-hidden="true">☁️☁️☁️</div><b>${t('soon')}</b><small>${t('soon_desc')}</small></div>`;
     for (let w = WORLDS.length - 1; w >= 0; w--) {
@@ -1612,16 +1637,16 @@ button:disabled { opacity: 0.45; cursor: default; }
       zone.className = 'zone' + (locked ? ' locked' : '');
       zone.dataset.world = wd.id;
       zone.setAttribute('aria-label', worldName(w));
-      const info = locked ? t('unlock_after', { world: worldName(w - 1) }) : `${wd.n}×${wd.n} · ${solvedIn(w)}/${WORLD_LEVELS}`;
+      const info = locked ? t('unlock_after', { world: worldName(w - 1) }) : `${wd.n}×${wd.n} · ${solvedIn(w)}/${worldLevels(w)}`;
       zone.innerHTML = `<div class="zone-head"><span class="zone-icon" aria-hidden="true">${locked ? '🔒' : wd.icon}</span><div><b>${worldName(w)}</b><small>${info}</small></div></div>`;
       // Islands wind up the sea from level 1 at the bottom; a dotted route joins them.
-      const STEP = 84, BASE = 56, H = BASE * 2 + STEP * (WORLD_LEVELS - 1);
+      const STEP = 84, BASE = 56, H = BASE * 2 + STEP * (worldLevels(w) - 1);
       const sea = document.createElement('div');
       sea.className = 'sea'; sea.style.height = H + 'px';
       const pts = [];
       let isles = '';
-      for (let l = 1; l <= WORLD_LEVELS; l++) {
-        const g = w * WORLD_LEVELS + l, solved = g < level, next = g === level;
+      for (let l = 1; l <= worldLevels(w); l++) {
+        const g = WORLD_START[w] + l, solved = g < level, next = g === level;
         const x = 50 + 30 * Math.sin(l * 1.05 + w * 1.7), y = H - BASE - (l - 1) * STEP;
         pts.push(x.toFixed(1) + ',' + y);
         const best = store.get('best:' + w + ':' + l, null);
@@ -1669,7 +1694,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   }
   function ladderLabel() {
     const p = ladderPos();
-    return t('world_level', { world: worldName(p.w), level: p.l, total: WORLD_LEVELS, size: puz.n });
+    return t('world_level', { world: worldName(p.w), level: p.l, total: worldLevels(p.w), size: puz.n });
   }
 
   // Solved cards go under the board (#result) and hide the buttons; gate and lock cards cover the board.
@@ -1712,10 +1737,10 @@ button:disabled { opacity: 0.45; cursor: default; }
       return;
     }
     const next = nextDaily(), pos = mode === 'ladder' && ladderPos();
-    const worldDone = pos && pos.current && pos.l === WORLD_LEVELS;
-    const what = mode === 'daily' ? t(daily().id) : t('world_level_short', { world: worldName(pos.w), level: pos.l, total: WORLD_LEVELS });
+    const worldDone = pos && pos.current && pos.l === worldLevels(pos.w);
+    const what = mode === 'daily' ? t(daily().id) : t('world_level_short', { world: worldName(pos.w), level: pos.l, total: worldLevels(pos.w) });
     // After replaying a level of the unfinished world, Next goes back to the level still to solve.
-    const nextL = pos && (!pos.current && inFrontier() ? frontierLevel() : pos.l % WORLD_LEVELS + 1);
+    const nextL = pos && (!pos.current && inFrontier() ? frontierLevel() : pos.l % worldLevels(pos.w) + 1);
     let nextLabel = pos ? t('level', { level: nextL }) : next ? t('play_x', { label: t(next.id) }) : archiveDate ? t('archive_more') : t('play_ladder');
     let title = t('solved'), soon = '';
     if (worldDone) {
@@ -1737,7 +1762,7 @@ button:disabled { opacity: 0.45; cursor: default; }
     putResult(div);
   }
 
-  const shareWhich = () => mode === 'daily' ? t('share_daily', { date: dayOf(), label: t(daily().id) }) : mode === 'endless' ? t('share_endless', { n: endless.run }) : t('share_ladder', { world: worldName(ladderPos().w), level: ladderPos().l, total: WORLD_LEVELS });
+  const shareWhich = () => mode === 'daily' ? t('share_daily', { date: dayOf(), label: t(daily().id) }) : mode === 'endless' ? t('share_endless', { n: endless.run }) : t('share_ladder', { world: worldName(ladderPos().w), level: ladderPos().l, total: worldLevels(ladderPos().w) });
   const shareHints = () => !hintsUsed ? t('hints_none') : hintsUsed === 1 ? t('hints_one') : t('hints_many', { n: hintsUsed });
   function shareText() {
     return `ZipZapZop ${shareWhich()}\n⚡ ${t('share_line', { time: fmt(elapsed), hints: shareHints() })}`;
@@ -2155,10 +2180,10 @@ button:disabled { opacity: 0.45; cursor: default; }
     }
     else if (mode === 'ladder') {
       const p = ladderPos();
-      if (!p.current) { if (inFrontier()) pickLevel = null; else store.set('replay:' + p.w, p.l % WORLD_LEVELS + 1); }
+      if (!p.current) { if (inFrontier()) pickLevel = null; else store.set('replay:' + p.w, p.l % worldLevels(p.w) + 1); }
       else if (won) {
         level++; store.set('ladderLevel', level);
-        if (p.l === WORLD_LEVELS) {
+        if (p.l === worldLevels(p.w)) {
           world = p.w === WORLDS.length - 1 ? 0 : p.w + 1; // after the last world, replays start from the first
           store.set('world', world);
         }
@@ -2930,7 +2955,7 @@ button:disabled { opacity: 0.45; cursor: default; }
     const days = dailyDays(), dates = Object.keys(days).sort();
     const unlock = (key) => bridge.gamesUnlock(key);
     if (done > 0 || dates.length) unlock('first_steps');
-    WORLDS.forEach((w, i) => { if (done >= (i + 1) * WORLD_LEVELS) unlock(w.id + '_complete'); });
+    WORLDS.forEach((w, i) => { if (done >= WORLD_START[i] + w.levels) unlock(w.id + '_complete'); });
     if (dates.some((d) => DAILY.every((x) => days[d].has(x.id)))) unlock('daily_trio');
     const bestStreak = dailyStreaks(days).best;
     [[7, 'week_streak'], [30, 'month_streak'], [60, 'two_month_streak'], [180, 'half_year_streak'], [365, 'year_streak']]
@@ -2942,15 +2967,15 @@ button:disabled { opacity: 0.45; cursor: default; }
     if (done !== statsProgress) { statsProgress = done; gamesEvent('progressUpdate', { currentProgress: done }); }
   }
   // Gameplay numbers for Firebase Analytics (Android, only with consent), on top of puzzle_start/puzzle_solve:
-  //  - user properties ladder_level (Ladder levels solved, 0-100), daily_streak and endless_best, so reports
+  //  - user properties ladder_level (Ladder levels solved, 0-150), daily_streak and endless_best, so reports
   //    can count players by how far they got;
-  //  - level_up { level 1-100, world } the first time each Ladder level is solved (a funnel of who reaches what);
+  //  - level_up { level 1-150, world } the first time each Ladder level is solved (a funnel of who reaches what);
   //  - daily_complete { streak } when all three of the day's Dailies are solved;
   //  - endless_run_end { run, best } when Skip ends a run (in checkWin's caller, nextPuzzle).
   // Setup of the matching custom dimensions in Firebase: android/ANALYTICS.md.
   const ladderSolved = (extra) => Math.min(LADDER_TOTAL, Math.max(level - 1, extra || 0));
   function solveExtras() {
-    if (mode === 'ladder') { const p = ladderPos(); return { level: p.w * WORLD_LEVELS + p.l, replay: p.current ? 0 : 1 }; }
+    if (mode === 'ladder') { const p = ladderPos(); return { level: WORLD_START[p.w] + p.l, replay: p.current ? 0 : 1 }; }
     if (mode === 'daily' && !archiveDate) return { streak: streakInfo().current };
     if (mode === 'endless') return { run: endless.run + 1 }; // the run this solve makes (endless.run goes up after)
     return {};
@@ -2968,7 +2993,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   function solveStats() {
     let extra = 0;
     if (mode === 'ladder') {
-      const p = ladderPos(), lv = p.w * WORLD_LEVELS + p.l;
+      const p = ladderPos(), lv = WORLD_START[p.w] + p.l;
       if (p.current) {
         extra = lv;
         if (lv > store.get('levelTracked', 0)) { store.set('levelTracked', lv); track('level_up', { level: lv, world: WORLDS[p.w].id }); }
@@ -3053,8 +3078,8 @@ button:disabled { opacity: 0.45; cursor: default; }
       if (mode === 'ladder') {
         const p = ladderPos();
         if (p.current) {
-          r.ladderTo = Math.max(r.ladderTo, p.w * WORLD_LEVELS + p.l);
-          if (p.l === WORLD_LEVELS && !r.worlds.includes(WORLDS[p.w].id)) r.worlds.push(WORLDS[p.w].id);
+          r.ladderTo = Math.max(r.ladderTo, WORLD_START[p.w] + p.l);
+          if (p.l === worldLevels(p.w) && !r.worlds.includes(WORLDS[p.w].id)) r.worlds.push(WORLDS[p.w].id);
         }
       }
       if (mode === 'endless') { r.endless++; r.endlessBest = Math.max(r.endlessBest, endless.run); }
