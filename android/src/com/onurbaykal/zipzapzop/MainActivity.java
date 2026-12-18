@@ -287,6 +287,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void userProperty(final String name, final String value) {
+            onUi(new Runnable() { @Override public void run() { telemetry.userProperty(name, value); } });
+        }
+
+        @JavascriptInterface
         public void pageError(final String message) {
             onUi(new Runnable() { @Override public void run() { telemetry.pageError(message); } });
         }

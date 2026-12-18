@@ -8,5 +8,6 @@ final class Telemetry {
 
     void refreshConsent() {}
     void event(String name, String params) {}
+    void userProperty(String name, String value) {}
     void pageError(String message) {}
 }
