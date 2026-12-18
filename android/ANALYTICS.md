@@ -11,12 +11,12 @@ Two separate things, both in `web/page.html`:
 |---|---|---|
 | `puzzle_start` | `mode` (daily, archive, ladder, endless), `puzzle` (easy/medium/hard, `w1_l3`, `run_4`), `size`, `date` (archive) | How many start each mode |
 | `puzzle_solve` | the above, plus `seconds`, `hints`, and `level` + `replay` (Ladder), `streak` (Daily), `run` (Endless) | Solve times, hint use, difficulty |
-| `level_up` | `level` (1-100), `world` (meadow, ocean, desert, aurora, volcano) | **How many players reach each Ladder level**. Sent once per level, the first time it is solved |
+| `level_up` | `level` (1-150), `world` (meadow, ocean, desert, aurora, volcano, jungle, cosmos) | **How many players reach each Ladder level**. Sent once per level, the first time it is solved |
 | `daily_complete` | `streak` | Players who finish all three Dailies in a day, and their streaks |
 | `endless_run_end` | `run`, `best` | **Endless run lengths**. Sent when Skip ends a run |
 | `tutorial_complete`, `energy_empty`, `rewarded_ad_*`, `archive_*`, `link_open` | (unchanged) | |
 
-User properties (each player's latest value, so you can count players by it): `ladder_level` (Ladder levels solved, 0-100), `daily_streak` (current Daily streak), `endless_best` (best Endless run).
+User properties (each player's latest value, so you can count players by it): `ladder_level` (Ladder levels solved, 0-150), `daily_streak` (current Daily streak), `endless_best` (best Endless run).
 
 ## 2. One-time setup in the Firebase console
 
@@ -41,7 +41,7 @@ Custom metrics (Event scope, unit Standard): `seconds`, `hints`, `run`, `streak`
 
 ## 3. Reports to build (Google Analytics → Explore)
 
-- **Ladder levels reached**: Free form, rows = *Ladder level*, values = *Total users*, filter *Event name = level_up*. Each row is how many players solved that level. A Funnel exploration with steps `level_up` level 1, 10, 20, 40, 60, 80, 100 shows where players drop off.
+- **Ladder levels reached**: Free form, rows = *Ladder level*, values = *Total users*, filter *Event name = level_up*. Each row is how many players solved that level. A Funnel exploration with steps `level_up` level 1, 10, 20, 40, 60, 80, 100, 125, 150 shows where players drop off.
 - **Ladder level distribution**: Free form, rows = *Ladder level reached* (user property), values = *Total users*: where players are right now.
 - **Daily**: Free form, filter *Event name = puzzle_solve* and *Mode = daily*, rows = *Puzzle* (easy/medium/hard), values = *Event count*, *Total users*, and averages of *seconds* and *hints*. Add *Date* as a column for a daily trend. `daily_complete` users = players who did all three.
 - **Endless**: Free form, filter *Event name = endless_run_end*, rows = *run*, values = *Event count*; or rows = *Best Endless run* (user property), values = *Total users*.
