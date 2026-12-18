@@ -2293,6 +2293,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   // Android app: native share sheet with the file. Browsers: Web Share with the file where files can be shared;
   // without that, the result text is copied (or shown to copy by hand). The text with the link goes with the file.
   async function sendShare(video) {
+    rewindBump('shares');
     const text = shareText() + '\n' + shareUrl();
     const app = window.ZipZapZopAndroid;
     if (app) {
@@ -2343,7 +2344,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     if (mode === 'endless') {
       // Next after a solve keeps the run going; Skip on an unsolved puzzle ends it.
       if (!won) {
-        if (endless.run) toast(t('run_ended', { n: endless.run }));
+        if (endless.run) { toast(t('run_ended', { n: endless.run })); track('endless_run_end', { run: endless.run, best: endless.best }); }
         endless.run = 0; endless.seed = newSeed(); saveEndless();
       }
     }
@@ -2436,7 +2437,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     if (E.isSolved(puz, path)) {
       won = true; celebrate = true; tick(); clearInterval(timerId); timerId = null;
       announce(t('solved_announce', { time: fmt(elapsed) }));
-      if (mode !== 'learn') track('puzzle_solve', Object.assign(puzzleInfo(), { seconds: Math.round(elapsed / 1000), hints: hintsUsed }));
+      if (mode !== 'learn') track('puzzle_solve', Object.assign(puzzleInfo(), solveExtras(), { seconds: Math.round(elapsed / 1000), hints: hintsUsed }));
       else if (lesson === LESSONS.length - 1) track('tutorial_complete');
       if (mode === 'learn') { if (lesson === LESSONS.length - 1) store.set('tutorialDone', true); }
       else if (window.zzzArmReminder) window.zzzArmReminder();
@@ -2465,6 +2466,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       // Archive solves stay off Play Games: no achievements, leaderboard times or Game Stats.
       if (mode !== 'learn' && !archiveDate) gamesSync(mode === 'ladder' && ladderPos().current ? level : 0);
       if ((mode === 'daily' && !archiveDate) || mode === 'ladder') gamesSolved();
+      if (mode !== 'learn') { solveStats(); rewindSolve(); }
     }
   }
 
@@ -3134,6 +3136,131 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     // Game Stats progression: Ladder levels solved, sent once a session and whenever it goes up.
     if (done !== statsProgress) { statsProgress = done; gamesEvent('progressUpdate', { currentProgress: done }); }
   }
+  // Gameplay numbers for Firebase Analytics (Android, only with consent), on top of puzzle_start/puzzle_solve:
+  //  - user properties ladder_level (Ladder levels solved, 0-100), daily_streak and endless_best, so reports
+  //    can count players by how far they got;
+  //  - level_up { level 1-100, world } the first time each Ladder level is solved (a funnel of who reaches what);
+  //  - daily_complete { streak } when all three of the day's Dailies are solved;
+  //  - endless_run_end { run, best } when Skip ends a run (in checkWin's caller, nextPuzzle).
+  // Setup of the matching custom dimensions in Firebase: android/ANALYTICS.md.
+  const ladderSolved = (extra) => Math.min(LADDER_TOTAL, Math.max(level - 1, extra || 0));
+  function solveExtras() {
+    if (mode === 'ladder') { const p = ladderPos(); return { level: p.w * WORLD_LEVELS + p.l, replay: p.current ? 0 : 1 }; }
+    if (mode === 'daily' && !archiveDate) return { streak: streakInfo().current };
+    if (mode === 'endless') return { run: endless.run + 1 }; // the run this solve makes (endless.run goes up after)
+    return {};
+  }
+  const sentProps = {};
+  function userProps(extra) {
+    if (!bridge || !bridge.userProperty) return;
+    const v = { ladder_level: ladderSolved(extra), daily_streak: streakInfo().current, endless_best: endless.best };
+    for (const k in v) {
+      if (sentProps[k] === v[k]) continue;
+      sentProps[k] = v[k];
+      try { bridge.userProperty(k, String(v[k])); } catch (_) {}
+    }
+  }
+  function solveStats() {
+    let extra = 0;
+    if (mode === 'ladder') {
+      const p = ladderPos(), lv = p.w * WORLD_LEVELS + p.l;
+      if (p.current) {
+        extra = lv;
+        if (lv > store.get('levelTracked', 0)) { store.set('levelTracked', lv); track('level_up', { level: lv, world: WORLDS[p.w].id }); }
+      }
+    }
+    if (mode === 'daily' && !archiveDate && liveDay === today() && !nextDaily()) track('daily_complete', { streak: streakInfo().current });
+    userProps(extra);
+  }
+
+  // Year in review: a running record of each calendar year (local time), kept only on this device under
+  // zap:rewind:<year> and never sent anywhere, for a rewind screen at the end of the year. Learn is left out.
+  //   since      first day recorded (the first year starts from the saved Daily solves, see below)
+  //   days       days of the year (1-366) with at least one solve
+  //   solves     solves by kind: daily, archive, ladder, endless
+  //   seconds    time spent on solved puzzles; hints: hints used; clean: solves without a hint
+  //   daily      per difficulty { n, ms (total), best (fastest ms) }; trios: days all three were solved
+  //   bestStreak longest Daily streak seen during the year
+  //   ladderFrom Ladder levels solved when the year's record began; ladderTo: highest level solved since
+  //   worlds     worlds finished during the year; endless: Endless solves; endlessBest: best run of the year
+  //   months/weekdays/hours  solves by month (0-11), weekday (0 = Sunday) and hour (0-23)
+  //   fastest    fastest solve per grid size, in ms; shares: results shared
+  // window.zzzRewind(year) returns a year's record.
+  const REWIND_V = 1;
+  const dayOfYear = (d) => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(+d.slice(0, 4), 0, 1)) / 864e5) + 1;
+  function rewindBlank(y) {
+    return { v: REWIND_V, year: y, since: null, days: [], solves: {}, seconds: 0, hints: 0, clean: 0, daily: {}, trios: 0,
+      bestStreak: 0, ladderFrom: null, ladderTo: 0, worlds: [], endless: 0, endlessBest: 0,
+      months: Array(12).fill(0), weekdays: Array(7).fill(0), hours: Array(24).fill(0), fastest: {}, shares: 0 };
+  }
+  // Adds one solve to a record. hour is null when it isn't known (solves saved before this record existed).
+  function rewindAdd(r, day, kind, ms, hints, n, hour) {
+    const doy = dayOfYear(day);
+    if (!r.days.includes(doy)) r.days.push(doy);
+    r.solves[kind] = (r.solves[kind] || 0) + 1;
+    r.seconds += Math.round(ms / 1000); r.hints += hints; if (!hints) r.clean++;
+    const dt = new Date(day + 'T12:00:00');
+    r.months[dt.getMonth()]++; r.weekdays[dt.getDay()]++;
+    if (hour != null) r.hours[hour]++;
+    if (r.fastest[n] == null || ms < r.fastest[n]) r.fastest[n] = ms;
+  }
+  function rewindDaily(r, id, ms) {
+    const s = r.daily[id] || (r.daily[id] = { n: 0, ms: 0, best: null });
+    s.n++; s.ms += ms; if (s.best == null || ms < s.best) s.best = ms;
+  }
+  function rewindYear(y) {
+    const saved = store.get('rewind:' + y, null);
+    if (saved && saved.v === REWIND_V) return Object.assign(rewindBlank(y), saved);
+    // A new year's record. For the year this shipped in, the Daily solves saved so far are counted in, so the
+    // rewind covers the whole year for Dailies (without the hour of day); the rest is counted from now on.
+    const r = rewindBlank(y), now = today();
+    r.since = now; r.ladderFrom = ladderSolved(); r.ladderTo = r.ladderFrom;
+    // Only the first record ever looks back; later years start empty on their first day.
+    const days = store.get('rewindStarted', false) ? {} : dailyDays();
+    store.set('rewindStarted', true);
+    Object.keys(days).sort().forEach((d) => {
+      if (+d.slice(0, 4) !== y || d > now) return;
+      DAILY.forEach((x) => {
+        if (!days[d].has(x.id)) return;
+        const ms = store.get('daily:' + d + ':' + x.id, null);
+        if (typeof ms !== 'number') return;
+        const h = store.get('dailyhints:' + d + ':' + x.id, 0) || 0;
+        rewindAdd(r, d, 'daily', ms, h, x.n, null); rewindDaily(r, x.id, ms);
+      });
+      if (days[d].size === DAILY.length) r.trios++;
+      if (d < r.since) r.since = d;
+    });
+    const yd = {}; Object.keys(days).forEach((d) => { if (+d.slice(0, 4) === y) yd[d] = days[d]; });
+    r.bestStreak = streakInfo(yd).best;
+    store.set('rewind:' + y, r);
+    return r;
+  }
+  function rewindSolve() {
+    try {
+      const now = new Date(), day = today(), r = rewindYear(now.getFullYear());
+      const kind = mode === 'daily' && archiveDate ? 'archive' : mode;
+      rewindAdd(r, day, kind, elapsed, hintsUsed, puz.n, now.getHours());
+      if (mode === 'daily' && !archiveDate) {
+        rewindDaily(r, dailyId, elapsed);
+        if (liveDay === day && !nextDaily()) r.trios++;
+        r.bestStreak = Math.max(r.bestStreak, streakInfo().current);
+      }
+      if (mode === 'ladder') {
+        const p = ladderPos();
+        if (p.current) {
+          r.ladderTo = Math.max(r.ladderTo, p.w * WORLD_LEVELS + p.l);
+          if (p.l === WORLD_LEVELS && !r.worlds.includes(WORLDS[p.w].id)) r.worlds.push(WORLDS[p.w].id);
+        }
+      }
+      if (mode === 'endless') { r.endless++; r.endlessBest = Math.max(r.endlessBest, endless.run); }
+      store.set('rewind:' + r.year, r);
+    } catch (_) {}
+  }
+  function rewindBump(field) {
+    try { const r = rewindYear(new Date().getFullYear()); r[field] = (r[field] || 0) + 1; store.set('rewind:' + r.year, r); } catch (_) {}
+  }
+  window.zzzRewind = (y) => { const now = new Date().getFullYear(); return !y || +y === now ? rewindYear(now) : store.get('rewind:' + y, null); };
+
   // Daily streak: days in a row with a Daily solved on its own day (archive solves are stored elsewhere and
   // never count). Each Monday-to-Sunday week has one streak freeze: a single missed day is covered if its
   // week's freeze is unused. A covered day keeps the run going but doesn't add to it. Everything is worked
@@ -3297,7 +3424,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   }
   // Version line at the bottom of Settings: the app's version and build number on Android,
   // otherwise the date and commit that build.sh stamps into WEB_BUILD.
-  const WEB_BUILD = '2026-11-25 · b0a8310';
+  const WEB_BUILD = '2026-12-18 · c7831a1';
   function showVersion() {
     let v = '';
     try { if (bridge && bridge.appVersion) v = t('version', { v: bridge.appVersion() }); } catch (_) {}
@@ -3312,6 +3439,8 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
 
   window.__zap = { get puz() { return puz; }, get path() { return path; }, get won() { return won; } };
   load();
+  try { rewindYear(new Date().getFullYear()); } catch (_) {}
+  userProps();
   // Opened from a shared link: the app's pending link, or ?d=&p= on the web version.
   const q = new URLSearchParams(location.search);
   if (q.get('d') || q.get('p')) {

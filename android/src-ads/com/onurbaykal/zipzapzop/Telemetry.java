@@ -11,7 +11,9 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.json.JSONObject;
 
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Map;
 
 // Firebase Analytics (gameplay events) and Crashlytics (crashes, plus JavaScript errors from the page).
 // Both stay off until Google's consent flow says they may run: consent obtained, or not required where
@@ -20,6 +22,8 @@ final class Telemetry {
     private final Context context;
     private final boolean available;
     private boolean enabled;
+    // Latest value of each user property, so ones set before consent are applied once it arrives.
+    private final Map<String, String> props = new HashMap<>();
 
     Telemetry(Context context) {
         this.context = context.getApplicationContext();
@@ -36,6 +40,17 @@ final class Telemetry {
         enabled = allowed;
         FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(allowed);
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(allowed);
+        if (allowed) for (Map.Entry<String, String> e : props.entrySet()) {
+            FirebaseAnalytics.getInstance(context).setUserProperty(e.getKey(), e.getValue());
+        }
+    }
+
+    // A Firebase user property (name up to 24 characters, value up to 36), such as ladder_level. Analytics
+    // reports can then count players by it: how many have reached each Ladder level, streak or best run.
+    void userProperty(String name, String value) {
+        if (!available || name == null) return;
+        props.put(name, value);
+        if (enabled) FirebaseAnalytics.getInstance(context).setUserProperty(name, value);
     }
 
     // name: a Firebase event name; params: a flat JSON object of strings and numbers.
