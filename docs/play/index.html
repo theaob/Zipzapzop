@@ -198,12 +198,12 @@ svg.fx { z-index: 1; }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* Sky buttons: the filled main buttons show the real sky outside (see updateSky). The script sets data-sky and the
    --sky-* colours; high contrast keeps the plain solid buttons. --sky-stars and --sky-moon are "none" by day. */
-:root[data-sky] :is(.controls button.primary, .win button:not(.share), .cal-unlock button:not(.share), .map-head button,
+:root[data-sky] :is(.controls button.primary, .win button:not(.share), .cal-unlock button:not(.share), .hero .play,
   .streak-play, .sheet-head button, #ads-buy, #games-signin) {
   background: var(--sky-moon), var(--sky-stars), linear-gradient(180deg, var(--sky-a), var(--sky-b) 55%, var(--sky-c));
   background-color: var(--sky-b); color: var(--sky-ink); border-color: transparent; text-shadow: var(--sky-glow);
 }
-:root[data-sky="night"] :is(.controls button.primary, .win button:not(.share), .cal-unlock button:not(.share), .map-head button,
+:root[data-sky="night"] :is(.controls button.primary, .win button:not(.share), .cal-unlock button:not(.share), .hero .play,
   .streak-play, .sheet-head button, #ads-buy, #games-signin) { padding-right: 32px; } /* room for the moon */
 :root[data-sky] .tabbar button[aria-pressed="true"] svg, :root[data-sky] .switch input:checked + span.track {
   background: var(--sky-stars), linear-gradient(180deg, var(--sky-a), var(--sky-b) 55%, var(--sky-c)); background-color: var(--sky-b);
@@ -239,13 +239,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 .meta .run, .meta > span:last-child { white-space: nowrap; }
 .meta #label { min-width: 0; }
 /* Ladder worlds: each recolours the line, the title and a soft glow behind the page. */
-:root[data-world="meadow"], .zone[data-world="meadow"] { --spark-a: #3fb950; --spark-b: #0f9d8a; --trail: rgba(63, 185, 80, 0.15); }
-:root[data-world="ocean"], .zone[data-world="ocean"] { --spark-a: #12b5cb; --spark-b: #3466ff; --trail: rgba(18, 181, 203, 0.15); }
-:root[data-world="desert"], .zone[data-world="desert"] { --spark-a: #f2a516; --spark-b: #e2582b; --trail: rgba(242, 165, 22, 0.16); }
-:root[data-world="aurora"], .zone[data-world="aurora"] { --spark-a: #a855f7; --spark-b: #ec4899; --trail: rgba(168, 85, 247, 0.15); }
-:root[data-world="volcano"], .zone[data-world="volcano"] { --spark-a: #ff5a1f; --spark-b: #c81e1e; --trail: rgba(255, 90, 31, 0.15); }
-:root[data-world="jungle"], .zone[data-world="jungle"] { --spark-a: #22a845; --spark-b: #d9a400; --trail: rgba(34, 168, 69, 0.15); }
-:root[data-world="cosmos"], .zone[data-world="cosmos"] { --spark-a: #4f7bff; --spark-b: #c04cff; --trail: rgba(79, 123, 255, 0.16); }
+:root[data-world="meadow"], :is(.terrain, .wcard, .hero, .tiles)[data-world="meadow"] { --spark-a: #3fb950; --spark-b: #0f9d8a; --trail: rgba(63, 185, 80, 0.15); }
+:root[data-world="ocean"], :is(.terrain, .wcard, .hero, .tiles)[data-world="ocean"] { --spark-a: #12b5cb; --spark-b: #3466ff; --trail: rgba(18, 181, 203, 0.15); }
+:root[data-world="desert"], :is(.terrain, .wcard, .hero, .tiles)[data-world="desert"] { --spark-a: #f2a516; --spark-b: #e2582b; --trail: rgba(242, 165, 22, 0.16); }
+:root[data-world="aurora"], :is(.terrain, .wcard, .hero, .tiles)[data-world="aurora"] { --spark-a: #a855f7; --spark-b: #ec4899; --trail: rgba(168, 85, 247, 0.15); }
+:root[data-world="volcano"], :is(.terrain, .wcard, .hero, .tiles)[data-world="volcano"] { --spark-a: #ff5a1f; --spark-b: #c81e1e; --trail: rgba(255, 90, 31, 0.15); }
+:root[data-world="jungle"], :is(.terrain, .wcard, .hero, .tiles)[data-world="jungle"] { --spark-a: #22a845; --spark-b: #d9a400; --trail: rgba(34, 168, 69, 0.15); }
+:root[data-world="cosmos"], :is(.terrain, .wcard, .hero, .tiles)[data-world="cosmos"] { --spark-a: #4f7bff; --spark-b: #c04cff; --trail: rgba(79, 123, 255, 0.16); }
 :root[data-world] body { background-image: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--spark-a) 14%, transparent), transparent 70%); background-attachment: fixed; }
 :root[data-contrast="high"][data-world] body { background-image: none; }
 .win.world-done { border: 2px solid var(--spark-a); box-shadow: 0 12px 40px color-mix(in srgb, var(--spark-a) 35%, transparent); }
@@ -256,109 +256,119 @@ button:disabled { opacity: 0.45; cursor: default; }
 .legal a { color: inherit; }
 .energy[hidden] { display: none; }
 /* Ladder: the world being played, a step per level (solved ones in the world's colours), and the Levels sheet. */
-.ladder { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 10px 14px; }
+.ladder { display: flex; align-items: center; gap: 10px; }
 .ladder[hidden], .meta span[hidden] { display: none; }
-.ladder-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ladder .icon-btn { flex: none; }
+.ladder-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .bar[hidden] { display: none; }
-.ladder-meta { margin-left: auto; }
-.ladder-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 1.15rem; }
-.ladder-name b { font-family: var(--display); font-weight: 800; background: linear-gradient(90deg, var(--spark-a), var(--spark-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ladder-tag { font: 600 0.7rem var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+.ladder-meta { flex: none; }
+.ladder-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 1.15rem; white-space: nowrap; }
+.ladder-name > span:first-child { align-self: center; }
+#ladder-level { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font: 600 0.85rem var(--body); font-variant-numeric: tabular-nums; }
+.ladder-tag { flex: none; align-self: center; font: 600 0.7rem var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
 .ladder-tag[hidden] { display: none; }
-.pill { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 0.85rem var(--body); cursor: pointer; }
 .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .steps i { height: 6px; border-radius: 3px; background: var(--line); }
 .steps i.done { background: color-mix(in srgb, var(--spark-b) calc(var(--k) * 100%), var(--spark-a)); }
 .steps i.cur { background: var(--ink); }
 .steps i.here { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--ink); }
-.ladder-sub { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.ladder-sub b { color: var(--ink); font-weight: 600; }
-/* The ladder map: a full-screen climb from level 1 at the bottom to the last level at the top, one zone per world
-   in that world's colours. Rails up the sides, a rung per level with its number. */
-.map { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; animation: rise 220ms ease-out; }
-.map[hidden] { display: none; }
-.map-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--panel); border-bottom: 1px solid var(--line);
-  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
-}
-.map-head h2 { font-family: var(--display); font-weight: 800; font-size: 1.35rem; margin: 0; }
-.map-head p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.map-head button { height: 38px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--ink); color: var(--bg); font: 600 0.9rem var(--body); cursor: pointer; }
-.map-scroll {
-  flex: 1; overflow-y: auto; overscroll-behavior: contain; background: #4fa9d9;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-/* Each world is its own terrain, with level spots that fit it: meadow clearings, ocean islands, desert oases,
-   ice floes under the aurora, rock islands in lava, jungle clearings, planets in space. --ga/--gb: ground; --tex: texture; --spot/--rim/--halo:
-   an unsolved spot, its edge and the ring around it; --route: the dotted trail; --ink: numbers on a spot. */
-.zone { --dim: 0.5; position: relative; padding: 0 max(8px, env(safe-area-inset-right, 0px)) 22px max(8px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column-reverse; isolation: isolate; }
-.zone::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tex), linear-gradient(180deg, var(--ga), var(--gb)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zone::before { filter: brightness(var(--dim)) saturate(0.9); } }
-:root[data-theme="dark"] .zone::before { filter: brightness(var(--dim)) saturate(0.9); }
-:root[data-contrast="high"] .zone::before { background: var(--gb); }
-.zone[data-world="meadow"] {
-  --ga: #a8dc7e; --gb: #74c25a; --spot: #eef6d2; --rim: #3f8f3a; --halo: rgba(255, 255, 255, 0.3); --route: rgba(120, 78, 38, 0.55); --ink: #2c4a1e;
+/* Ladder hub (the Ladder tab's home): the world to play next with a Play button, then every world with its
+   progress. Picking a world shows its levels as tiles. The board opens from there, with Back to return. */
+.wrap.hubbed > .bar, .wrap.hubbed > .ladder, .wrap.hubbed > .board-wrap, .wrap.hubbed > .result, .wrap.hubbed > .controls,
+.wrap.hubbed > .win, .wrap.hubbed > .ad-slot, .wrap.hubbed > .archive-strip { display: none !important; }
+.hub { display: flex; flex-direction: column; gap: 12px; }
+.hub[hidden] { display: none; }
+.hub-b { display: flex; flex-direction: column; gap: 12px; }
+/* Each world is its own terrain: meadow, ocean, desert, aurora, rock in lava, jungle, space. --ga/--gb: ground;
+   --tex: texture. */
+.terrain { --dim: 0.6; position: relative; isolation: isolate; overflow: hidden; }
+.terrain::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tex), linear-gradient(160deg, var(--ga), var(--gb)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .terrain::before { filter: brightness(var(--dim)) saturate(0.9); } }
+:root[data-theme="dark"] .terrain::before { filter: brightness(var(--dim)) saturate(0.9); }
+:root[data-contrast="high"] .terrain::before { background: var(--gb); }
+.terrain[data-world="meadow"] {
+  --ga: #a8dc7e; --gb: #74c25a;
   --tex: radial-gradient(3px 3px at 20% 30%, #fff8 50%, transparent 60%) 0 0 / 70px 60px, radial-gradient(3px 3px at 60% 70%, #ffe46a 50%, transparent 60%) 0 0 / 90px 80px, radial-gradient(8px 4px at 40% 50%, #4f9e3a66 50%, transparent 60%) 0 0 / 50px 44px;
 }
-.zone[data-world="ocean"] {
-  --ga: #4fa9d9; --gb: #8fd3ef; --spot: #9fd07a; --rim: #f4e2ae; --halo: rgba(244, 226, 174, 0.35); --route: rgba(255, 255, 255, 0.6); --ink: #1f3a14;
+.terrain[data-world="ocean"] {
+  --ga: #4fa9d9; --gb: #8fd3ef;
   --tex: radial-gradient(14px 5px at 20% 30%, #fff8 40%, transparent 60%) 0 0 / 180px 140px, radial-gradient(18px 5px at 70% 75%, #fff8 40%, transparent 60%) 0 0 / 220px 170px;
 }
-.zone[data-world="desert"] {
-  --ga: #e9bd6c; --gb: #f6dc9c; --spot: #4ec0d8; --rim: #4c9a3c; --halo: rgba(76, 154, 60, 0.3); --route: rgba(140, 90, 30, 0.5); --ink: #0d3440;
+.terrain[data-world="desert"] {
+  --ga: #e9bd6c; --gb: #f6dc9c;
   --tex: repeating-radial-gradient(ellipse 260px 70px at 30% 100%, transparent 0 46px, #b97a2a2e 46px 52px, transparent 52px 80px) 0 0 / 360px 160px;
 }
-.zone[data-world="aurora"] {
-  --dim: 0.8; --ga: #0d1a38; --gb: #1d3466; --spot: #eaf4ff; --rim: #9cc2ea; --halo: rgba(156, 194, 234, 0.3); --route: rgba(255, 255, 255, 0.55); --ink: #1d3466;
+.terrain[data-world="aurora"] {
+  --dim: 0.8; --ga: #0d1a38; --gb: #1d3466;
   --tex: linear-gradient(160deg, transparent 20%, #42f5b033 32%, transparent 44%, #b05cff2e 58%, transparent 70%) 0 0 / 100% 900px, radial-gradient(1.5px 1.5px at 30% 40%, #fff 50%, transparent 60%) 0 0 / 60px 70px;
 }
-.zone[data-world="volcano"] {
-  --dim: 0.8; --ga: #2b1611; --gb: #43211a; --spot: #6a4c43; --rim: #2a1a16; --halo: rgba(255, 106, 42, 0.55); --route: rgba(255, 170, 90, 0.75); --ink: #fff1e6;
+.terrain[data-world="volcano"] {
+  --dim: 0.8; --ga: #2b1611; --gb: #43211a;
   --tex: radial-gradient(40px 14px at 30% 50%, #ff6a2a40 30%, transparent 70%) 0 0 / 160px 120px, radial-gradient(30px 10px at 80% 20%, #ffb3402e 30%, transparent 70%) 0 0 / 200px 150px;
 }
-.zone[data-world="jungle"] {
-  --dim: 0.65; --ga: #1f6b35; --gb: #2f8f45; --spot: #e9d9a6; --rim: #6b4a22; --halo: rgba(255, 230, 140, 0.35); --route: rgba(255, 240, 200, 0.6); --ink: #2d3b12;
+.terrain[data-world="jungle"] {
+  --dim: 0.65; --ga: #1f6b35; --gb: #2f8f45;
   --tex: radial-gradient(22px 9px at 25% 40%, #0e4a2266 40%, transparent 70%) 0 0 / 110px 90px, radial-gradient(16px 7px at 70% 70%, #8fd16a44 40%, transparent 70%) 0 0 / 140px 120px, radial-gradient(3px 3px at 50% 20%, #ff5d8f 50%, transparent 60%) 0 0 / 120px 110px;
 }
-.zone[data-world="cosmos"] {
-  --dim: 0.85; --ga: #070a1f; --gb: #1a1446; --spot: #c9c2ff; --rim: #6f63d9; --halo: rgba(150, 130, 255, 0.45); --route: rgba(200, 190, 255, 0.6); --ink: #1a1446;
+.terrain[data-world="cosmos"] {
+  --dim: 0.85; --ga: #070a1f; --gb: #1a1446;
   --tex: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 60%) 0 0 / 50px 60px, radial-gradient(1px 1px at 70% 80%, #fffa 50%, transparent 60%) 0 0 / 37px 43px, radial-gradient(80px 40px at 30% 50%, #7b4dff22 30%, transparent 70%) 0 0 / 260px 220px;
 }
-.zone-head {
-  position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; margin: 0 auto;
-  padding: 8px 16px 8px 12px; border-radius: 999px; background: var(--panel); box-shadow: 0 4px 14px rgba(10, 30, 50, 0.25);
-}
-.zone-icon { font-size: 1.6rem; line-height: 1; }
-.zone-head b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.15rem; background: linear-gradient(90deg, var(--spark-a), var(--spark-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.zone-head small { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-.sea { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
-.sea svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.sea polyline { fill: none; stroke: var(--route); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.sea .deco { position: absolute; transform: translate(-50%, -50%); font-size: 1.3rem; line-height: 1; opacity: 0.8; pointer-events: none; }
-.zone.locked .sea { filter: grayscale(0.7); opacity: 0.55; }
-/* A spot per level: in the world's colours once solved, with the terrain's edge and a ring around it. */
-.isle {
-  position: absolute; z-index: 1; width: 62px; height: 50px; transform: translate(-50%, -50%); padding: 0; border: 0; cursor: pointer;
-  border-radius: var(--shape); background: var(--spot); color: var(--ink);
-  box-shadow: 0 0 0 5px var(--rim), 0 0 0 12px var(--halo), 0 6px 0 9px rgba(10, 20, 30, 0.16);
-  font: 800 1.15rem var(--display); font-variant-numeric: tabular-nums; display: grid; place-items: center;
-}
-/* Solved spots keep their terrain look (an oasis stays water) and get a badge in the world's colours. */
-.isle.done::before { content: "✓"; position: absolute; top: -12px; right: -12px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--spark-a), var(--spark-b)); color: #fff; font: 700 0.75rem var(--body); box-shadow: 0 0 0 2px #fff; }
-.isle.next { box-shadow: 0 0 0 5px var(--rim), 0 0 0 12px var(--halo), 0 0 0 15px #fff, 0 6px 0 15px rgba(10, 20, 30, 0.16); }
-.isle:disabled { cursor: default; opacity: 0.5; filter: saturate(0.4); }
-.isle.here::after { content: ""; position: absolute; inset: -22px; border-radius: 50%; border: 3px dashed #fff; }
-.isle.next.here::after { inset: -26px; }
-.isle .best { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 1px 7px; border-radius: 999px; background: rgba(10, 20, 30, 0.5); color: #fff; font: 600 0.7rem var(--body); text-shadow: none; }
-.isle .boat { position: absolute; left: calc(100% + 20px); top: 50%; margin-top: -0.8rem; font-size: 1.6rem; line-height: 1; animation: bob 2.4s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-4px) rotate(-4deg); } }
-.isle.flip .boat { left: auto; right: calc(100% + 20px); }
-.isle:focus-visible { outline: 3px solid var(--focus); outline-offset: 16px; }
-/* Past the last world: a cloud bank with "more levels coming soon". */
-.soon { padding: 40px 16px 32px; text-align: center; color: #fff; background: linear-gradient(180deg, #8a96ad, #5d6a82); }
-.soon div { font-size: 2.2rem; letter-spacing: 0.3em; }
-.soon b { display: block; margin-top: 8px; font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
-.soon small { display: block; margin-top: 4px; font-size: 0.85rem; opacity: 0.85; }
+.terrain .deco { position: absolute; transform: translate(-50%, -50%); font-size: 1.3rem; line-height: 1; opacity: 0.85; pointer-events: none; }
+.wname { font-family: var(--display); font-weight: 800; background: linear-gradient(90deg, var(--spark-a), var(--spark-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-contrast="high"] .wname { background: none; color: var(--ink); }
+.prog { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.prog i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--spark-a), var(--spark-b)); }
+/* The world to play next: its terrain on top, a panel with the name, progress and Play. */
+.hero { border-radius: 18px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 28px color-mix(in srgb, var(--spark-a) 22%, transparent); }
+.hero .terrain { height: 96px; }
+.hero .big { position: absolute; left: 18px; bottom: -6px; font-size: 3.4rem; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25)); }
+.hero .mover { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 2.3rem; animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(calc(-50% - 4px)) rotate(-4deg); } }
+.hero-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; }
+.hero-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.hero-top small, .hero-row small { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.hero .wname { font-size: 1.7rem; line-height: 1.1; }
+.hero-row { display: flex; align-items: center; gap: 10px; }
+.hero-row .prog { flex: 1; }
+.hero-row .energy { font-size: 0.8rem; }
+.hero .play { height: 50px; border: 0; border-radius: 12px; cursor: pointer; background: var(--ink); color: var(--bg); font: 700 1.05rem var(--body); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hero .play svg { width: 16px; height: 16px; }
+.hub-label { margin: 4px 2px -4px; font: 700 0.75rem var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.worlds { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wcard { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 8px 8px; cursor: pointer; font: inherit; }
+.wcard.cur { border: 2px solid var(--spark-a); padding: 7px 11px 7px 7px; }
+.wcard .thumb { flex: none; width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; font-size: 1.5rem; }
+.wcard .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.wcard .mid b { font-size: 1rem; }
+.wcard .mid small, .wcard .count { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.wcard .count { font-weight: 700; }
+.wcard .tick { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--spark-a), var(--spark-b)); color: #fff; font: 800 0.75rem var(--body); }
+.wcard:disabled { cursor: default; opacity: 0.6; }
+.wcard:disabled .thumb { filter: none; }
+.wcard:disabled .thumb::before { background: var(--line); filter: none; }
+/* One world's levels. */
+.whead { border-radius: 18px; min-height: 110px; display: flex; align-items: flex-end; padding: 12px; }
+.whead .back { position: absolute; left: 12px; top: 12px; }
+.whead .mover { position: absolute; right: 20px; top: 14px; font-size: 2.2rem; }
+.whead-card { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 999px; background: var(--panel); box-shadow: 0 4px 14px rgba(10, 30, 50, 0.25); }
+.whead-card .big { font-size: 1.6rem; line-height: 1; }
+.whead-card .wname { display: block; font-size: 1.15rem; }
+.whead-card small { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 84px)); justify-content: center; gap: 8px; }
+.tile { aspect-ratio: 1; min-width: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: 800 1.15rem var(--display); font-variant-numeric: tabular-nums; position: relative; }
+.tile small { font: 600 0.62rem var(--body); opacity: 0.85; }
+.tile.done { border: 0; color: #fff; background: linear-gradient(150deg, color-mix(in srgb, var(--spark-b) calc(var(--k) * 100%), var(--spark-a)), color-mix(in srgb, var(--spark-b) calc(var(--k) * 100% + 25%), var(--spark-a))); }
+:root[data-contrast="high"] .tile.done { background: var(--ink); color: var(--bg); }
+.tile.next { border: 2.5px solid var(--ink); box-shadow: 0 0 0 3px var(--panel), 0 0 0 5.5px var(--spark-a); }
+.tile.next .mv { position: absolute; top: -10px; right: -8px; font-size: 1.1rem; }
+.tile.here:not(.next) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tile:disabled { cursor: default; color: var(--muted); background: transparent; border-style: dashed; opacity: 0.7; }
+.soon { padding: 20px 16px; border-radius: 14px; text-align: center; color: #fff; background: linear-gradient(180deg, #8a96ad, #5d6a82); }
+.soon div { font-size: 1.8rem; letter-spacing: 0.3em; }
+.soon b { display: block; margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: 1.15rem; }
+.soon small { display: block; margin-top: 2px; font-size: 0.82rem; opacity: 0.85; }
 .toast {
   position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   background: var(--ink); color: var(--bg); font: 600 0.85rem var(--body); padding: 8px 14px; border-radius: 999px;
@@ -482,6 +492,10 @@ button:disabled { opacity: 0.45; cursor: default; }
   /* The banner takes the free space in the left column, above the tab bar. */
   .wrap > .ad-slot { grid-column: 1; grid-row: 5; align-self: center; margin: 0; }
   .wrap > .tabbar { position: static; grid-column: 1; grid-row: 6; align-self: end; border: 1px solid var(--line); border-radius: 18px; padding: 4px; }
+  /* Ladder hub: the next world (or the world's header) in the side column, the worlds or levels where the board goes. */
+  .wrap > .hub:not([hidden]) { display: contents; }
+  .hub-a { grid-column: 1; grid-row: 3 / 5; align-self: start; }
+  .hub-b { grid-column: 2; grid-row: 1 / -1; width: var(--board); min-height: 0; overflow-y: auto; align-self: stretch; padding: 12px 2px 2px; }
   .board-wrap { grid-column: 2; grid-row: 1 / -1; width: var(--board); align-self: center; }
 }
 /* Short, wide screens (Android Auto car displays, small phones on their side): tighter spacing and a narrower
@@ -497,14 +511,20 @@ button:disabled { opacity: 0.45; cursor: default; }
   .sizes button.cal { min-width: 30px; padding: 0 6px; }
   .bar { row-gap: 4px; }
   .meta { font-size: 0.8rem; }
-  .ladder { gap: 5px; padding: 6px 10px; }
+  .ladder { gap: 8px; }
   .ladder-name { font-size: 1rem; }
-  .ladder-top { gap: 10px; }
-  .ladder-name { flex: none; }
-  .ladder .pill { height: 28px; padding: 0 9px; }
-  /* Icon only; the label stays for screen readers. */
-  .ladder .pill span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ladder-sub { font-size: 0.75rem; flex-wrap: wrap; row-gap: 0; white-space: nowrap; }
+  .ladder .icon-btn { width: 32px; height: 32px; }
+  .hub-a .hero .terrain { height: 52px; }
+  .hub-a .hero .big { font-size: 2.4rem; left: 12px; }
+  .hub-a .hero .mover { font-size: 1.7rem; }
+  .hero-body { gap: 5px; padding: 8px 12px 10px; }
+  .hero .wname { font-size: 1.25rem; }
+  .hero .play { height: 38px; font-size: 0.9rem; }
+  .whead { min-height: 0; padding: 8px; border-radius: 14px; }
+  .whead .back { position: static; margin-right: 8px; }
+  .whead .mover, .whead .deco { display: none; }
+  .tiles { gap: 6px; }
+  .tile { border-radius: 10px; font-size: 0.95rem; }
   .wrap > .tabbar { border-radius: 14px; padding: 2px; }
   .tabbar button { min-height: 40px; padding: 3px 2px 2px; gap: 1px; font-size: 0.68rem; border-radius: 12px; }
   .tabbar svg { width: 20px; height: 20px; padding: 2px 10px; }
@@ -545,13 +565,15 @@ button:disabled { opacity: 0.45; cursor: default; }
   </div>
 
   <div class="ladder" id="ladder" hidden>
-    <div class="ladder-top">
-      <div class="ladder-name"><span id="ladder-icon" aria-hidden="true"></span><b id="ladder-world"></b><span class="ladder-tag" id="ladder-replay" data-i18n="replay" hidden>Replay</span></div>
-      <span id="ladder-meta" class="ladder-meta"></span><button class="pill" id="levels-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v20M17 2v20M7 6h10M7 12h10M7 18h10"/></svg><span data-i18n="levels">Levels</span></button>
+    <button class="icon-btn" id="ladder-back" aria-label="Worlds" data-i18n-aria="back_worlds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ladder-mid">
+      <div class="ladder-name"><span id="ladder-icon" aria-hidden="true"></span><b id="ladder-world" class="wname"></b><span id="ladder-level"></span><span class="ladder-tag" id="ladder-replay" data-i18n="replay" hidden>Replay</span></div>
+      <div class="steps" id="ladder-steps" aria-hidden="true"></div>
     </div>
-    <div class="steps" id="ladder-steps" aria-hidden="true"></div>
-    <div class="ladder-sub"><span id="ladder-level"></span><span id="ladder-total"></span></div>
+    <span id="ladder-meta" class="ladder-meta"></span>
   </div>
+
+  <section class="hub" id="hub" hidden><div class="hub-a" id="hub-a"></div><div class="hub-b" id="hub-b"></div></section>
 
   <div class="board-wrap" id="boardWrap">
     <div class="board" id="board" tabindex="0" aria-label="Puzzle grid. Drag to draw, or use arrow keys from the head of the line." data-i18n-aria="board_label"></div>
@@ -580,9 +602,6 @@ button:disabled { opacity: 0.45; cursor: default; }
   </nav>
 </div>
 
-<div class="map" id="levels" role="dialog" aria-modal="true" aria-labelledby="levels-title" hidden>
-  <div class="map-head"><div><h2 id="levels-title" data-i18n="ladder">Ladder</h2><p id="levels-sub"></p></div><button id="levels-close" data-i18n="done">Done</button></div>
-  <div class="map-scroll" id="map-scroll"></div>
 </div>
 
 <div class="sheet" id="archive" role="dialog" aria-modal="true" aria-labelledby="archive-title" hidden>
@@ -979,7 +998,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       version: 'Version {v}', version_web: 'Web version · {v}',
       back_exit: 'Press back again to exit',
       world_meadow: 'Meadow', world_ocean: 'Ocean', world_desert: 'Desert', world_aurora: 'Aurora', world_volcano: 'Volcano', world_jungle: 'Jungle', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} complete!', enter_world: 'Enter {world}', replay_worlds: 'Replay worlds', worlds_group: 'Ladder worlds', locked: 'locked',
-      levels: 'Levels', soon: 'More levels coming soon', soon_desc: 'New worlds are on their way.', unlock_after: 'Finish {world} to unlock', level_of: 'Level {level} of {total}', replay: 'Replay', overall: '{n}/{total} overall', best: 'Best {time}', new_best: 'New best!', current: 'next up',
+      worlds: 'Worlds', play_level: 'Play level {level}', continue_level: 'Continue level {level}', world_n: 'World {n} of {total}', back_worlds: 'Back to worlds', levels: 'Levels', soon: 'More levels coming soon', soon_desc: 'New worlds are on their way.', unlock_after: 'Finish {world} to unlock', level_of: 'Level {level} of {total}', replay: 'Replay', overall: '{n}/{total} overall', best: 'Best {time}', new_best: 'New best!', current: 'next up',
       play_games: 'Google Play Games', games_on: 'Achievements and leaderboard times are saved to your Play Games profile.', games_failed: "Couldn't connect to Play Games. Check that you're signed in to Google Play, then try again.",
       games_off: 'Sign in to earn achievements and compare your times on leaderboards.', games_signin: 'Sign in', achievements: 'Achievements', leaderboards: 'Leaderboards',
       hints_none: 'no hints', hints_one: '1 hint', hints_many: '{n} hints', share_preparing: 'Preparing video…', share_title: 'Share your result', share_video: 'Video', share_picture: 'Picture', share_go_video: 'Share video', share_go_picture: 'Share picture', copied: 'Result copied', share_cta: 'Can you beat it?', share_store: 'Free on Google Play',
@@ -1027,7 +1046,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       version: 'Sürüm {v}', version_web: 'Web sürümü · {v}',
       back_exit: 'Çıkmak için tekrar geri basın',
       world_meadow: 'Çayır', world_ocean: 'Okyanus', world_desert: 'Çöl', world_aurora: 'Kutup Işığı', world_volcano: 'Volkan', world_jungle: 'Orman', world_cosmos: 'Uzay', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} tamamlandı!', enter_world: '{world} dünyasına geç', replay_worlds: 'Dünyaları tekrar oyna', worlds_group: 'Merdiven dünyaları', locked: 'kilitli',
-      levels: 'Seviyeler', soon: 'Yeni seviyeler çok yakında', soon_desc: 'Yeni dünyalar yolda.', unlock_after: 'Açmak için {world} dünyasını bitir', level_of: 'Seviye {level} / {total}', replay: 'Tekrar', overall: 'Toplam {n}/{total}', best: 'En iyi {time}', new_best: 'Yeni rekor!', current: 'sıradaki',
+      worlds: 'Dünyalar', play_level: 'Oyna: Seviye {level}', continue_level: 'Devam et: Seviye {level}', world_n: 'Dünya {n} / {total}', back_worlds: 'Dünyalara dön', levels: 'Seviyeler', soon: 'Yeni seviyeler çok yakında', soon_desc: 'Yeni dünyalar yolda.', unlock_after: 'Açmak için {world} dünyasını bitir', level_of: 'Seviye {level} / {total}', replay: 'Tekrar', overall: 'Toplam {n}/{total}', best: 'En iyi {time}', new_best: 'Yeni rekor!', current: 'sıradaki',
       play_games: 'Google Play Oyunlar', games_on: 'Başarımların ve sıralama sürelerin Play Oyunlar profiline kaydedilir.', games_failed: 'Play Oyunlar\'a bağlanılamadı. Google Play\'de oturum açtığından emin olup tekrar dene.',
       games_off: 'Başarım kazanmak ve sürelerini sıralamalarda karşılaştırmak için oturum aç.', games_signin: 'Oturum aç', achievements: 'Başarımlar', leaderboards: 'Sıralamalar',
       hints_none: 'ipucusuz', hints_one: '1 ipucu', hints_many: '{n} ipucu', share_preparing: 'Video hazırlanıyor…', share_title: 'Sonucunu paylaş', share_video: 'Video', share_picture: 'Resim', share_go_video: 'Videoyu paylaş', share_go_picture: 'Resmi paylaş', copied: 'Sonuç kopyalandı', share_cta: 'Sen geçebilir misin?', share_store: 'Google Play\'de ücretsiz',
@@ -1075,7 +1094,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       version: 'Versión {v}', version_web: 'Versión web · {v}',
       back_exit: 'Pulsa atrás otra vez para salir',
       world_meadow: 'Pradera', world_ocean: 'Océano', world_desert: 'Desierto', world_aurora: 'Aurora', world_volcano: 'Volcán', world_jungle: 'Selva', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '¡{world} completado!', enter_world: 'Entrar en {world}', replay_worlds: 'Repetir mundos', worlds_group: 'Mundos de la escalera', locked: 'bloqueado',
-      levels: 'Niveles', soon: 'Pronto habrá más niveles', soon_desc: 'Nuevos mundos en camino.', unlock_after: 'Completa {world} para desbloquear', level_of: 'Nivel {level} de {total}', replay: 'Repetición', overall: '{n}/{total} en total', best: 'Mejor {time}', new_best: '¡Nuevo récord!', current: 'siguiente',
+      worlds: 'Mundos', play_level: 'Jugar nivel {level}', continue_level: 'Seguir nivel {level}', world_n: 'Mundo {n} de {total}', back_worlds: 'Volver a los mundos', levels: 'Niveles', soon: 'Pronto habrá más niveles', soon_desc: 'Nuevos mundos en camino.', unlock_after: 'Completa {world} para desbloquear', level_of: 'Nivel {level} de {total}', replay: 'Repetición', overall: '{n}/{total} en total', best: 'Mejor {time}', new_best: '¡Nuevo récord!', current: 'siguiente',
       play_games: 'Google Play Juegos', games_on: 'Tus logros y tiempos de las clasificaciones se guardan en tu perfil de Play Juegos.', games_failed: 'No se pudo conectar con Play Juegos. Comprueba que has iniciado sesión en Google Play y vuelve a intentarlo.',
       games_off: 'Inicia sesión para conseguir logros y comparar tus tiempos en las clasificaciones.', games_signin: 'Iniciar sesión', achievements: 'Logros', leaderboards: 'Clasificaciones',
       hints_none: 'ninguna pista', hints_one: '1 pista', hints_many: '{n} pistas', share_preparing: 'Preparando vídeo…', share_title: 'Comparte tu resultado', share_video: 'Vídeo', share_picture: 'Imagen', share_go_video: 'Compartir vídeo', share_go_picture: 'Compartir imagen', copied: 'Resultado copiado', share_cta: '¿Puedes superarlo?', share_store: 'Gratis en Google Play',
@@ -1123,7 +1142,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       version: 'Version {v}', version_web: 'Web-Version · {v}',
       back_exit: 'Zum Beenden erneut Zurück drücken',
       world_meadow: 'Wiese', world_ocean: 'Ozean', world_desert: 'Wüste', world_aurora: 'Polarlicht', world_volcano: 'Vulkan', world_jungle: 'Dschungel', world_cosmos: 'Kosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} geschafft!', enter_world: 'Weiter zu {world}', replay_worlds: 'Welten wiederholen', worlds_group: 'Leiter-Welten', locked: 'gesperrt',
-      levels: 'Stufen', soon: 'Weitere Stufen folgen bald', soon_desc: 'Neue Welten sind unterwegs.', unlock_after: 'Schließe {world} ab, um freizuschalten', level_of: 'Stufe {level} von {total}', replay: 'Wiederholung', overall: '{n}/{total} gesamt', best: 'Bestzeit {time}', new_best: 'Neue Bestzeit!', current: 'als Nächstes',
+      worlds: 'Welten', play_level: 'Stufe {level} spielen', continue_level: 'Stufe {level} fortsetzen', world_n: 'Welt {n} von {total}', back_worlds: 'Zurück zu den Welten', levels: 'Stufen', soon: 'Weitere Stufen folgen bald', soon_desc: 'Neue Welten sind unterwegs.', unlock_after: 'Schließe {world} ab, um freizuschalten', level_of: 'Stufe {level} von {total}', replay: 'Wiederholung', overall: '{n}/{total} gesamt', best: 'Bestzeit {time}', new_best: 'Neue Bestzeit!', current: 'als Nächstes',
       play_games: 'Google Play Spiele', games_on: 'Erfolge und Bestenlisten-Zeiten werden in deinem Play Spiele-Profil gespeichert.', games_failed: 'Keine Verbindung zu Play Spiele. Prüfe, ob du bei Google Play angemeldet bist, und versuche es noch einmal.',
       games_off: 'Melde dich an, um Erfolge zu sammeln und deine Zeiten in Bestenlisten zu vergleichen.', games_signin: 'Anmelden', achievements: 'Erfolge', leaderboards: 'Bestenlisten',
       hints_none: 'ohne Tipp', hints_one: '1 Tipp', hints_many: '{n} Tipps', share_preparing: 'Video wird erstellt…', share_title: 'Ergebnis teilen', share_video: 'Video', share_picture: 'Bild', share_go_video: 'Video teilen', share_go_picture: 'Bild teilen', copied: 'Ergebnis kopiert', share_cta: 'Schaffst du das?', share_store: 'Kostenlos bei Google Play',
@@ -1171,7 +1190,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       version: 'Version {v}', version_web: 'Version web · {v}',
       back_exit: 'Appuyez à nouveau sur retour pour quitter',
       world_meadow: 'Prairie', world_ocean: 'Océan', world_desert: 'Désert', world_aurora: 'Aurore', world_volcano: 'Volcan', world_jungle: 'Jungle', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} terminé !', enter_world: 'Entrer dans {world}', replay_worlds: 'Rejouer les mondes', worlds_group: 'Mondes de l\'Échelle', locked: 'verrouillé',
-      levels: 'Niveaux', soon: 'D\'autres niveaux arrivent bientôt', soon_desc: 'De nouveaux mondes sont en route.', unlock_after: 'Terminez {world} pour débloquer', level_of: 'Niveau {level} sur {total}', replay: 'Rejeu', overall: '{n}/{total} au total', best: 'Record {time}', new_best: 'Nouveau record !', current: 'à suivre',
+      worlds: 'Mondes', play_level: 'Jouer le niveau {level}', continue_level: 'Reprendre le niveau {level}', world_n: 'Monde {n} sur {total}', back_worlds: 'Retour aux mondes', levels: 'Niveaux', soon: 'D\'autres niveaux arrivent bientôt', soon_desc: 'De nouveaux mondes sont en route.', unlock_after: 'Terminez {world} pour débloquer', level_of: 'Niveau {level} sur {total}', replay: 'Rejeu', overall: '{n}/{total} au total', best: 'Record {time}', new_best: 'Nouveau record !', current: 'à suivre',
       play_games: 'Google Play Jeux', games_on: 'Vos succès et vos temps de classement sont enregistrés dans votre profil Play Jeux.', games_failed: 'Impossible de se connecter à Play Jeux. Vérifiez que vous êtes connecté à Google Play, puis réessayez.',
       games_off: 'Connectez-vous pour obtenir des succès et comparer vos temps dans les classements.', games_signin: 'Se connecter', achievements: 'Succès', leaderboards: 'Classements',
       hints_none: 'aucun indice', hints_one: '1 indice', hints_many: '{n} indices', share_preparing: 'Préparation de la vidéo…', share_title: 'Partager votre résultat', share_video: 'Vidéo', share_picture: 'Image', share_go_video: 'Partager la vidéo', share_go_picture: "Partager l'image", copied: 'Résultat copié', share_cta: 'Ferez-vous mieux ?', share_store: 'Gratuit sur Google Play',
@@ -1219,7 +1238,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       version: 'Versão {v}', version_web: 'Versão web · {v}',
       back_exit: 'Toque em voltar de novo para sair',
       world_meadow: 'Campina', world_ocean: 'Oceano', world_desert: 'Deserto', world_aurora: 'Aurora', world_volcano: 'Vulcão', world_jungle: 'Selva', world_cosmos: 'Cosmos', world_level: '{world} · {level}/{total} · {size}×{size}', world_level_short: '{world} {level}/{total}', world_done: '{world} concluído!', enter_world: 'Entrar em {world}', replay_worlds: 'Jogar mundos de novo', worlds_group: 'Mundos da escada', locked: 'bloqueado',
-      levels: 'Níveis', soon: 'Mais níveis em breve', soon_desc: 'Novos mundos a caminho.', unlock_after: 'Conclua {world} para desbloquear', level_of: 'Nível {level} de {total}', replay: 'Repetindo', overall: '{n}/{total} no total', best: 'Recorde {time}', new_best: 'Novo recorde!', current: 'próximo',
+      worlds: 'Mundos', play_level: 'Jogar nível {level}', continue_level: 'Continuar nível {level}', world_n: 'Mundo {n} de {total}', back_worlds: 'Voltar aos mundos', levels: 'Níveis', soon: 'Mais níveis em breve', soon_desc: 'Novos mundos a caminho.', unlock_after: 'Conclua {world} para desbloquear', level_of: 'Nível {level} de {total}', replay: 'Repetindo', overall: '{n}/{total} no total', best: 'Recorde {time}', new_best: 'Novo recorde!', current: 'próximo',
       play_games: 'Google Play Games', games_on: 'Suas conquistas e tempos dos placares ficam salvos no seu perfil do Play Games.', games_failed: 'Não foi possível conectar ao Play Games. Confira se você entrou no Google Play e tente de novo.',
       games_off: 'Entre para ganhar conquistas e comparar seus tempos nos placares.', games_signin: 'Entrar', achievements: 'Conquistas', leaderboards: 'Placares',
       hints_none: 'nenhuma dica', hints_one: '1 dica', hints_many: '{n} dicas', share_preparing: 'Preparando vídeo…', share_title: 'Compartilhe seu resultado', share_video: 'Vídeo', share_picture: 'Imagem', share_go_video: 'Compartilhar vídeo', share_go_picture: 'Compartilhar imagem', copied: 'Resultado copiado', share_cta: 'Consegue superar?', share_store: 'Grátis no Google Play',
@@ -1567,7 +1586,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   window.zzzBanner = (height) => {
     bannerReady = height > 0;
     if (bannerReady) $('ad-slot').style.setProperty('--ad-h', height + 'px');
-    $('ad-slot').hidden = !bannerReady || mode === 'learn';
+    $('ad-slot').hidden = !bannerReady || mode === 'learn' || (mode === 'ladder' && ladderHub);
     placeBanner();
   };
   if (window.ZipZapZopAndroid && window.ZipZapZopAndroid.bannerHeight) {
@@ -1579,7 +1598,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   const LANDSCAPE = matchMedia('(orientation: landscape) and (min-width: 640px), (min-aspect-ratio: 3/2)');
   function sizeBanner() {
     const app = window.ZipZapZopAndroid;
-    if (!app || !app.sizeBanner || mode === 'learn') return;
+    if (!app || !app.sizeBanner || mode === 'learn' || (mode === 'ladder' && ladderHub)) return;
     let room, width;
     // Measure without the current banner, whose old height would otherwise stretch the layout.
     const slot = $('ad-slot'), wasHidden = slot.hidden;
@@ -1606,6 +1625,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   new MutationObserver(placeBanner).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 
   function load() {
+    commitLadderWin(); // a solved Ladder level the player left without tapping Next
     liveDay = today();
     if (mode !== 'daily' || archiveDate === today()) archiveDate = null;
     $('archive-strip').hidden = !archiveDate;
@@ -1617,7 +1637,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     $('mode-ladder').setAttribute('aria-pressed', String(mode === 'ladder'));
     $('mode-endless').setAttribute('aria-pressed', String(mode === 'endless'));
     const learn = mode === 'learn';
-    $('ad-slot').hidden = !bannerReady || learn;
+    $('ad-slot').hidden = !bannerReady || learn || (mode === 'ladder' && ladderHub);
     placeBanner();
     requestAnimationFrame(sizeBanner);
     $('lesson').hidden = !learn; $('sizes').hidden = mode !== 'daily';
@@ -1628,6 +1648,14 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     const firstRun = learn && !store.get('tutorialDone', false);
     for (const id of ['mode-daily', 'mode-ladder', 'mode-endless']) $(id).disabled = firstRun;
     disarmSkip();
+    const hub = mode === 'ladder' && ladderHub;
+    document.querySelector('.wrap').classList.toggle('hubbed', hub); $('hub').hidden = !hub;
+    if (hub) {
+      // The hub has no board: drop the puzzle on screen (Back saved any unfinished Ladder line first).
+      clearInterval(timerId); timerId = null; startTime = null; elapsed = 0; path = []; won = true;
+      closeGate(); clearCards(); renderLadder(); renderHub(); showEnergy();
+      return;
+    }
     if (learn) {
       const L = LESSONS[lesson];
       puz = { n: L.n, nums: L.nums, walls: new Set(L.walls), solution: L.solution, unique: true };
@@ -1759,7 +1787,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     const p = ladderPos(); return 'ladder:' + p.w + ':' + p.l;
   }
   function saveLine() {
-    if (!puz) return;
+    if (!puz || (mode === 'ladder' && ladderHub)) return; // the hub has no line of its own
     if (won || !path.length) { if (store.get('line', null)) store.set('line', null); return; }
     store.set('line', { k: lineKey(), p: path, e: startTime ? Date.now() - startTime : elapsed });
   }
@@ -1801,14 +1829,14 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     return r;
   }
 
-  // The Ladder card above the board: world, a step per level, the level on screen and overall progress.
+  // The slim header above a Ladder board: Back to the hub, the world and level, a step per level, timer and energy.
   function renderLadder() {
-    const show = mode === 'ladder';
-    $('ladder').hidden = !show; $('label').hidden = show;
-    // In Ladder the world card holds the timer and energy, so the row above it goes away.
+    const show = mode === 'ladder' && !ladderHub;
+    $('ladder').hidden = !show; $('label').hidden = mode === 'ladder';
+    // In Ladder the header holds the timer and energy, so the row above it goes away.
     const meta = document.querySelector('.meta');
     (show ? $('ladder-meta') : document.querySelector('.bar')).appendChild(meta);
-    document.querySelector('.bar').hidden = show;
+    document.querySelector('.bar').hidden = mode === 'ladder';
     if (!show) return;
     const p = ladderPos(), done = solvedIn(p.w), wd = WORLDS[p.w];
     $('ladder-icon').textContent = wd.icon;
@@ -1819,71 +1847,87 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       const l = i + 1, cls = (l <= done ? 'done' : l === done + 1 && inFrontier() ? 'cur' : '') + (l === p.l ? ' here' : '');
       return `<i class="${cls.trim()}" style="--k:${(i / (wl - 1)).toFixed(3)}"></i>`;
     }).join('');
-    $('ladder-level').innerHTML = `<b>${t('level_of', { level: p.l, total: wl })}</b> · ${wd.n}×${wd.n}`;
-    $('ladder-total').textContent = t('overall', { n: Math.min(level - 1, LADDER_TOTAL), total: LADDER_TOTAL });
+    $('ladder-level').textContent = '· ' + t('level_of', { level: p.l, total: wl });
   }
 
-  // Ladder map: every level of every world as rungs, level 1 at the bottom. Solved levels (with best times) and
-  // the next one open; the climber marks the next level. Picking a solved level replays it.
-  const levelsSheet = $('levels');
+  // Moves the ladder past a solved frontier level (saved as zap:ladderWon at the solve). After a world's last
+  // level the next world is the one shown (after the last world, replays start from the first).
+  function commitLadderWin() {
+    if (store.get('ladderWon', null) !== level) return;
+    const w = furthestWorld(), last = frontierLevel() === worldLevels(w);
+    level++; store.set('ladderLevel', level); store.set('ladderWon', null);
+    if (last && world === w) { world = w === WORLDS.length - 1 ? 0 : w + 1; store.set('world', world); }
+  }
+
+  // Ladder hub, the Ladder tab's home: the world to play next with Play, then every world with its progress.
+  // hubWorld (a world index) shows that world's levels as tiles instead; picking one opens the board.
+  // Not kept across restarts: the Ladder tab always opens on the hub.
+  let ladderHub = true, hubWorld = null;
+  const allSolved = () => level > LADDER_TOTAL;
   function chooseLevel(w, l) {
     world = w; store.set('world', w); pickLevel = null;
     if (inFrontier()) pickLevel = l < frontierLevel() ? l : null;
     else store.set('replay:' + w, l);
-    closeLevels(); load();
+    ladderHub = false; hubWorld = null; load();
+    $('board').focus({ preventScroll: true });
   }
-  const SHAPES = ['48% 52% 44% 56% / 56% 42% 58% 44%', '58% 42% 52% 48% / 46% 56% 44% 54%', '44% 56% 60% 40% / 52% 48% 52% 48%', '52% 48% 42% 58% / 60% 44% 56% 40%'];
-  function openLevels() {
-    const p = ladderPos(), here = WORLD_START[p.w] + p.l, scroll = $('map-scroll');
-    $('levels-sub').textContent = t('overall', { n: Math.min(level - 1, LADDER_TOTAL), total: LADDER_TOTAL });
-    scroll.innerHTML = `<div class="soon"><div aria-hidden="true">☁️☁️☁️</div><b>${t('soon')}</b><small>${t('soon_desc')}</small></div>`;
-    for (let w = WORLDS.length - 1; w >= 0; w--) {
-      const wd = WORLDS[w], locked = w > furthestWorld();
-      const zone = document.createElement('section');
-      zone.className = 'zone' + (locked ? ' locked' : '');
-      zone.dataset.world = wd.id;
-      zone.setAttribute('aria-label', worldName(w));
-      const info = locked ? t('unlock_after', { world: worldName(w - 1) }) : `${wd.n}×${wd.n} · ${solvedIn(w)}/${worldLevels(w)}`;
-      zone.innerHTML = `<div class="zone-head"><span class="zone-icon" aria-hidden="true">${locked ? '🔒' : wd.icon}</span><div><b>${worldName(w)}</b><small>${info}</small></div></div>`;
-      // Islands wind up the sea from level 1 at the bottom; a dotted route joins them.
-      const STEP = 84, BASE = 56, H = BASE * 2 + STEP * (worldLevels(w) - 1);
-      const sea = document.createElement('div');
-      sea.className = 'sea'; sea.style.height = H + 'px';
-      const pts = [];
-      let isles = '';
-      for (let l = 1; l <= worldLevels(w); l++) {
-        const g = WORLD_START[w] + l, solved = g < level, next = g === level;
-        const x = 50 + 30 * Math.sin(l * 1.05 + w * 1.7), y = H - BASE - (l - 1) * STEP;
-        pts.push(x.toFixed(1) + ',' + y);
-        const best = store.get('best:' + w + ':' + l, null);
-        const dx = 100 - x;
-        if (l % 2 === 0) isles += `<span class="deco" aria-hidden="true" style="left:${(dx < 50 ? dx - 8 : dx + 8).toFixed(1)}%;top:${y + 20}px">${wd.deco[(l / 2) % wd.deco.length]}</span>`;
-        const cls = 'isle' + (solved ? ' done' : next ? ' next' : '') + (g === here ? ' here' : '') + (x > 50 ? ' flip' : '');
-        const label = worldName(w) + ', ' + t('level', { level: l }) + ', ' + (solved ? t('solved_mark') + (best != null ? ', ' + t('best', { time: fmt(best) }) : '') : next ? t('current') : t('locked'));
-        isles += `<button class="${cls}" data-l="${l}" style="left:${x.toFixed(1)}%;top:${y}px;--shape:${SHAPES[(l + w) % SHAPES.length]}"${!solved && !next ? ' disabled' : ''}${g === here ? ' aria-current="true"' : ''} aria-label="${label}">${l}`
-          + (solved && best != null ? `<span class="best" aria-hidden="true">${fmt(best)}</span>` : '')
-          + (next ? `<span class="boat" aria-hidden="true">${wd.mover}</span>` : '') + '</button>';
-      }
-      sea.innerHTML = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(' ')}"/></svg>` + isles;
-      sea.querySelectorAll('.isle').forEach((b) => { b.onclick = () => chooseLevel(w, +b.dataset.l); });
-      zone.appendChild(sea);
-      scroll.appendChild(zone);
-    }
-    levelsSheet.hidden = false;
-    const cur = scroll.querySelector('[aria-current]') || scroll.querySelector('.next');
-    if (cur) { cur.scrollIntoView({ block: 'center' }); cur.focus({ preventScroll: true }); } else $('levels-close').focus();
+  function toHub(w = null) {
+    if (mode === 'ladder' && !ladderHub) saveLine(); // an unfinished line stays for Continue
+    ladderHub = true; hubWorld = w; load();
+    scrollTo(0, 0);
   }
-  function closeLevels() { levelsSheet.hidden = true; $('levels-open').focus(); }
-  $('levels-open').onclick = openLevels;
-  $('levels-close').onclick = closeLevels;
-  levelsSheet.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); closeLevels(); }
-    if (e.key === 'Tab') {
-      const f = [...levelsSheet.querySelectorAll('button:not(:disabled)')], first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  const deco = (wd, spots) => spots.map(([x, y], i) => `<span class="deco" style="left:${x}%;top:${y}%">${wd.deco[i % wd.deco.length]}</span>`).join('');
+  function renderHub() {
+    const a = $('hub-a'), b = $('hub-b');
+    if (hubWorld != null) { renderWorld(hubWorld, a, b); return; }
+    const fw = furthestWorld(), wd = WORLDS[fw], done = solvedIn(fw), wl = worldLevels(fw), fl = frontierLevel();
+    const ln = store.get('line', null), cont = !allSolved() && ln && ln.k === 'ladder:' + fw + ':' + fl;
+    const e = energyMetered() && energyNow();
+    const play = allSolved() ? t('replay_worlds') : t(cont ? 'continue_level' : 'play_level', { level: fl });
+    a.innerHTML = `<div class="hero" data-world="${wd.id}">
+      <div class="terrain" data-world="${wd.id}" aria-hidden="true">${deco(wd, [[42, 30], [58, 72], [72, 28]])}<span class="big">${wd.icon}</span><span class="mover">${wd.mover}</span></div>
+      <div class="hero-body">
+        <div class="hero-top"><b class="wname">${worldName(fw)}</b><small>${t('world_n', { n: fw + 1, total: WORLDS.length })} · ${wd.n}×${wd.n}</small></div>
+        <div class="hero-row"><div class="prog" aria-hidden="true"><i style="width:${(100 * done / wl).toFixed(1)}%"></i></div><small>${done}/${wl}</small>${e ? `<span class="energy" aria-label="${t('energy_label', { n: e.n, max: ENERGY_MAX })}">⚡ ${e.n}/${ENERGY_MAX}</span>` : ''}</div>
+        <button class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg><span>${play}</span></button>
+      </div></div>`;
+    a.querySelector('.play').onclick = () => { if (allSolved()) toHub(0); else chooseLevel(fw, fl); };
+    const overall = t('overall', { n: Math.min(level - 1, LADDER_TOTAL), total: LADDER_TOTAL });
+    let list = `<div class="hub-label" role="heading" aria-level="2">${t('worlds')} · <span style="text-transform:none;letter-spacing:0">${overall}</span></div><ul class="worlds">`;
+    WORLDS.forEach((w, i) => {
+      const locked = i > fw, n = solvedIn(i), wl2 = worldLevels(i), full = n === wl2;
+      const sub = locked ? t('unlock_after', { world: worldName(i - 1) }) : '';
+      const label = worldName(i) + ', ' + (locked ? t('locked') + ', ' + sub : `${n}/${wl2}`);
+      list += `<li><button class="wcard${i === fw && !allSolved() ? ' cur' : ''}" data-world="${w.id}" data-w="${i}"${locked ? ' disabled' : ''} aria-label="${label}">
+        <span class="thumb terrain" data-world="${w.id}" aria-hidden="true">${locked ? '🔒' : w.icon}</span>
+        <span class="mid"><b class="wname">${worldName(i)}</b>${locked ? `<small>${sub}</small>` : `<span class="prog" aria-hidden="true"><i style="width:${(100 * n / wl2).toFixed(1)}%"></i></span>`}</span>
+        ${full ? '<span class="tick" aria-hidden="true">✓</span>' : `<span class="count" aria-hidden="true">${locked ? `${w.n}×${w.n}` : `${n}/${wl2}`}</span>`}</button></li>`;
+    });
+    list += '</ul>';
+    if (allSolved()) list += `<div class="soon"><div aria-hidden="true">☁️☁️☁️</div><b>${t('soon')}</b><small>${t('soon_desc')}</small></div>`;
+    b.innerHTML = list;
+    b.querySelectorAll('.wcard').forEach((el) => { el.onclick = () => toHub(+el.dataset.w); });
+  }
+  // One world: its terrain with Back and the world's name, then a tile per level (best times on solved ones).
+  function renderWorld(w, a, b) {
+    const wd = WORLDS[w], wl = worldLevels(w), done = solvedIn(w), p = ladderPos();
+    a.innerHTML = `<div class="whead terrain" data-world="${wd.id}">${deco(wd, [[58, 22], [84, 74], [68, 62]])}
+      <button class="icon-btn back" aria-label="${t('back_worlds')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="mover" aria-hidden="true">${wd.mover}</span>
+      <div class="whead-card"><span class="big" aria-hidden="true">${wd.icon}</span><div><b class="wname" role="heading" aria-level="2">${worldName(w)}</b><small>${wd.n}×${wd.n} · ${done}/${wl}</small></div></div></div>`;
+    a.querySelector('.back').onclick = () => toHub(null);
+    let tiles = `<div class="tiles" data-world="${wd.id}">`;
+    for (let l = 1; l <= wl; l++) {
+      const g = WORLD_START[w] + l, solved = g < level, next = g === level, best = store.get('best:' + w + ':' + l, null);
+      const label = t('level', { level: l }) + ', ' + (solved ? t('solved_mark') + (best != null ? ', ' + t('best', { time: fmt(best) }) : '') : next ? t('current') : t('locked'));
+      const cls = 'tile' + (solved ? ' done' : next ? ' next' : '') + (w === p.w && l === p.l && world === w ? ' here' : '');
+      tiles += `<button class="${cls}" data-l="${l}" style="--k:${((l - 1) / (wl - 1)).toFixed(3)}"${!solved && !next ? ' disabled' : ''} aria-label="${label}">${l}`
+        + (solved && best != null ? `<small aria-hidden="true">${fmt(best)}</small>` : '') + (next ? `<span class="mv" aria-hidden="true">${wd.mover}</span>` : '') + '</button>';
     }
-  });
+    b.innerHTML = tiles + '</div>';
+    b.querySelectorAll('.tile').forEach((el) => { el.onclick = () => chooseLevel(w, +el.dataset.l); });
+  }
+  $('ladder-back').onclick = () => toHub(world);
 
   // Difficulty and size of the Endless puzzle on screen, e.g. "Hard 7×7".
   const endlessDiff = () => { const d = ENDLESS.find((x) => x.n === puz.n) || ENDLESS[0]; return `${t(d.id)} ${puz.n}×${puz.n}`; };
@@ -2387,19 +2431,13 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     else if (mode === 'ladder') {
       const p = ladderPos();
       if (!p.current) { if (inFrontier()) pickLevel = null; else store.set('replay:' + p.w, p.l % worldLevels(p.w) + 1); }
-      else if (won) {
-        level++; store.set('ladderLevel', level);
-        if (p.l === worldLevels(p.w)) {
-          world = p.w === WORLDS.length - 1 ? 0 : p.w + 1; // after the last world, replays start from the first
-          store.set('world', world);
-        }
-      }
+      else if (won) commitLadderWin();
     }
     else {
       const d = nextDaily();
       if (d) { dailyId = d.id; store.set('dailyDiff', dailyId); }
       else if (archiveDate) { openArchive(); return; }
-      else { mode = 'ladder'; store.set('mode', mode); }
+      else { mode = 'ladder'; store.set('mode', mode); ladderHub = false; }
     }
     load();
   }
@@ -2501,6 +2539,9 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
         const p = ladderPos(), key = 'best:' + p.w + ':' + p.l, prev = store.get(key, null);
         if (prev == null || elapsed < prev) store.set(key, elapsed);
         bestInfo = prev == null ? null : { best: Math.min(prev, elapsed), isNew: elapsed < prev };
+        // The level counts as passed now, even if the player leaves (Back, another tab, closing the app)
+        // instead of tapping Next; commitLadderWin() moves the ladder on when the board is left.
+        if (p.current) store.set('ladderWon', level);
       }
       // Archive solves stay off Play Games: no achievements, leaderboard times or Game Stats.
       if (mode !== 'learn' && !archiveDate) gamesSync(mode === 'ladder' && ladderPos().current ? level : 0);
@@ -2758,6 +2799,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   const nextRefillIn = (e) => Math.max(0, ENERGY_REFILL_MS - (Date.now() - e.t));
   function addEnergy(k) { const e = energyNow(); store.set('energy', { n: Math.max(0, Math.min(ENERGY_MAX, e.n + k)), t: e.t }); }
   function showEnergy() {
+    if (mode === 'ladder' && ladderHub && hubWorld == null && !$('hub').hidden) renderHub(); // energy shows on the hero
     const el = $('energy');
     el.hidden = mode !== 'ladder' || !energyMetered();
     if (el.hidden) return;
@@ -2870,7 +2912,8 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   };
   $('mode-daily').onclick = () => { mode = 'daily'; archiveDate = null; store.set('mode', mode); load(); };
   $('mode-learn').onclick = () => { $('a11y').hidden = true; mode = 'learn'; lesson = 0; store.set('lesson', 0); store.set('mode', mode); load(); };
-  $('mode-ladder').onclick = () => { mode = 'ladder'; store.set('mode', mode); load(); };
+  // Ladder opens on the hub; tapping it again from a board or a world goes back to the hub.
+  $('mode-ladder').onclick = () => { if (mode === 'ladder') { toHub(null); return; } mode = 'ladder'; store.set('mode', mode); ladderHub = true; hubWorld = null; load(); };
   $('mode-endless').onclick = () => { mode = 'endless'; store.set('mode', mode); load(); };
 
   const sheet = $('a11y');
@@ -2891,10 +2934,10 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     if (!shareSheet.hidden) { closeShare(); return 'handled'; }
     if (!sheet.hidden) { closeA11y(); return 'handled'; }
     if (!streakSheet.hidden) { closeStreak(); return 'handled'; }
-    if (!levelsSheet.hidden) { closeLevels(); return 'handled'; }
     if (!archiveSheet.hidden) { closeArchive(); return 'handled'; }
     const box = wrap.querySelector('.toast.box'); // the share text shown for copying by hand
     if (box) { box.remove(); return 'handled'; }
+    if (mode === 'ladder' && (!ladderHub || hubWorld != null)) { toHub(ladderHub ? null : world); return 'handled'; }
     if (Date.now() - backArmedAt < BACK_EXIT_MS) return 'exit';
     backArmedAt = Date.now();
     toast(t('back_exit'));
@@ -3039,7 +3082,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       store.set('linkDaily', { d, p }); toast(t('link_after_tutorial')); return;
     }
     saveLine();
-    for (const el of [sheet, streakSheet, levelsSheet, archiveSheet]) el.hidden = true;
+    for (const el of [sheet, streakSheet, archiveSheet]) el.hidden = true;
     archiveDate = d === now ? null : d;
     dailyId = p; store.set('dailyDiff', dailyId);
     mode = 'daily'; store.set('mode', mode);
@@ -3116,8 +3159,9 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   if (bridge && bridge.adsState) {
     const showAds = (st) => {
       if (st) lastAdsState = Object.assign({}, st, { message: null });
+      showEnergy(); // also refreshes the Ladder hub's energy
       if (puz) {
-        hintLabel(); showEnergy();
+        hintLabel();
         const gate = wrap.querySelector('.gate');
         // Reload when a gate no longer applies (energy came back, Endless was bought, ads were removed so the
         // archive is open) or a lock now applies (Endless, an older archive day).
@@ -3473,7 +3517,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   }
   // Version line at the bottom of Settings: the app's version and build number on Android,
   // otherwise the date and commit that build.sh stamps into WEB_BUILD.
-  const WEB_BUILD = '2026-12-22 · 3fa26bd';
+  const WEB_BUILD = '2026-12-22 · ff8926f';
   function showVersion() {
     let v = '';
     try { if (bridge && bridge.appVersion) v = t('version', { v: bridge.appVersion() }); } catch (_) {}
