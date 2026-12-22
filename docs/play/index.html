@@ -131,6 +131,9 @@ h1 span { background: linear-gradient(90deg, var(--spark-a), var(--spark-b)); -w
 @keyframes calNudge { 50% { transform: scale(1.05); } }
 .meta { display: flex; gap: 14px; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .meta b { color: var(--ink); font-weight: 600; }
+.meta .pen { display: inline-block; margin-left: 6px; color: var(--spark-b); font-weight: 700; animation: penUp 1.2s ease-out forwards; }
+@keyframes penUp { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+:root[data-motion="reduced"] .meta .pen { animation: none; }
 .board-wrap { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1; }
 .board {
   position: absolute; inset: 0; display: grid; border-radius: 14px; overflow: hidden;
@@ -232,6 +235,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .energy { color: var(--ink); font-weight: 600; }
 .meta { align-items: baseline; }
 .meta .run { color: var(--ink); font: 800 1.15rem var(--display); }
+/* The run and the clock never break; on narrow screens or with larger text only the label wraps. */
+.meta .run, .meta > span:last-child { white-space: nowrap; }
+.meta #label { min-width: 0; }
 /* Ladder worlds: each recolours the line, the title and a soft glow behind the page. */
 :root[data-world="meadow"], :is(.terrain, .wcard, .hero, .tiles)[data-world="meadow"] { --spark-a: #3fb950; --spark-b: #0f9d8a; --trail: rgba(63, 185, 80, 0.15); }
 :root[data-world="ocean"], :is(.terrain, .wcard, .hero, .tiles)[data-world="ocean"] { --spark-a: #12b5cb; --spark-b: #3466ff; --trail: rgba(18, 181, 203, 0.15); }
@@ -531,6 +537,11 @@ button:disabled { opacity: 0.45; cursor: default; }
   .result .win .actions { flex: 1 1 100%; }
   .result .win button { flex: 1 1 0; height: 32px; padding: 0 8px; font-size: 0.8rem; border-radius: 8px; }
 }
+/* Narrow phones (320px): Undo, Hint, Clear and Skip stay on one row instead of the fourth button dropping under the tab bar. */
+@media (max-width: 359px) {
+  .controls { gap: 6px; }
+  .controls button { min-width: 0; padding: 0 4px; font-size: 0.85rem; }
+}
 </style>
 
 <div class="wrap">
@@ -657,6 +668,10 @@ button:disabled { opacity: 0.45; cursor: default; }
       <span class="txt"><b data-i18n="contrast">High contrast</b><small data-i18n="contrast_desc">Darker grid lines and text, thicker walls, no checkerboard.</small></span>
       <input type="checkbox" id="opt-contrast"><span class="track" aria-hidden="true"></span>
     </label>
+    <label class="switch" for="opt-large">
+      <span class="txt"><b data-i18n="large">Larger text and numbers</b><small data-i18n="large_desc">Bigger labels, buttons and checkpoint numbers.</small></span>
+      <input type="checkbox" id="opt-large"><span class="track" aria-hidden="true"></span>
+    </label>
     <div class="opt" id="reminder-opt" hidden>
       <label class="switch" for="opt-reminder">
         <span class="txt"><b data-i18n="reminder">Daily reminder</b><small data-i18n="reminder_desc">A notification when today's challenges are ready. Skipped on days you've already solved all three.</small></span>
@@ -689,10 +704,6 @@ button:disabled { opacity: 0.45; cursor: default; }
         <button id="games-lb" class="link" data-i18n="leaderboards">Leaderboards</button>
       </div>
     </div>
-    <label class="switch" for="opt-large">
-      <span class="txt"><b data-i18n="large">Larger text and numbers</b><small data-i18n="large_desc">Bigger labels, buttons and checkpoint numbers.</small></span>
-      <input type="checkbox" id="opt-large"><span class="track" aria-hidden="true"></span>
-    </label>
     <p class="legal"><a href="https://theaob.github.io/Zipzapzop/privacy.html" target="_blank" rel="noopener" data-i18n="privacy_policy">Privacy policy</a> · <a href="https://theaob.github.io/Zipzapzop/terms.html" target="_blank" rel="noopener" data-i18n="terms">Terms of service</a></p>
     <p class="version" id="version"></p>
   </div>
@@ -1924,7 +1935,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     if (mode === 'learn') return t('how_to_play');
     if (mode === 'daily') return longDate(dayOf());
     // The run itself shows larger beside the timer (#run).
-    if (mode === 'endless') return t('run_best', { n: endless.best }) + ' · ' + endlessDiff();
+    if (mode === 'endless') return (endless.best ? t('run_best', { n: endless.best }) + ' · ' : '') + endlessDiff(); // no "Best run 0" before the first solve
     return ladderLabel();
   }
   function showRun() {
@@ -2001,7 +2012,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     putResult(div);
   }
 
-  const shareWhich = () => mode === 'daily' ? t('share_daily', { date: dayOf(), label: t(daily().id) }) : mode === 'endless' ? t('share_endless', { n: endless.run }) : t('share_ladder', { world: worldName(ladderPos().w), level: ladderPos().l, total: worldLevels(ladderPos().w) });
+  const shareWhich = () => mode === 'daily' ? t('share_daily', { date: longDate(dayOf()), label: t(daily().id) }) : mode === 'endless' ? t('share_endless', { n: endless.run }) : t('share_ladder', { world: worldName(ladderPos().w), level: ladderPos().l, total: worldLevels(ladderPos().w) });
   const shareHints = () => !hintsUsed ? t('hints_none') : hintsUsed === 1 ? t('hints_one') : t('hints_many', { n: hintsUsed });
   function shareText() {
     return `ZipZapZop ${shareWhich()}\n⚡ ${t('share_line', { time: fmt(elapsed), hints: shareHints() })}`;
@@ -2502,7 +2513,10 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
       announce(t('solved_announce', { time: fmt(elapsed) }));
       if (mode !== 'learn') track('puzzle_solve', Object.assign(puzzleInfo(), solveExtras(), { seconds: Math.round(elapsed / 1000), hints: hintsUsed }));
       else if (lesson === LESSONS.length - 1) track('tutorial_complete');
-      if (mode === 'learn') { if (lesson === LESSONS.length - 1) store.set('tutorialDone', true); }
+      if (mode === 'learn') {
+        // Last lesson done: the other tabs open right away, not only after "Play today's puzzle".
+        if (lesson === LESSONS.length - 1) { store.set('tutorialDone', true); for (const id of ['mode-daily', 'mode-ladder', 'mode-endless']) $(id).disabled = false; }
+      }
       else if (window.zzzArmReminder) window.zzzArmReminder();
       if (mode === 'daily') {
         store.set(dailyKey(), elapsed); store.set(hintsKey(), hintsUsed); buildSizes();
@@ -2716,15 +2730,25 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
     while (ok < path.length && path[ok] === sol[ok]) ok++;
     if (ok < path.length) { path.length = Math.max(ok, 0); }
     // Reveal the route up to the next number, so the line rests on a number like after a drag.
+    // On an empty board the first hint starts at the 1 and goes on to the 2 (the 1 alone tells the player nothing).
     if (!path.length) { path.push(sol[0]); startTimer(); }
-    else do path.push(sol[path.length]); while (!puz.nums[path[path.length - 1]]);
+    do path.push(sol[path.length]); while (!puz.nums[path[path.length - 1]]);
     elapsed += 10000; // each hint costs ten seconds
     hintsUsed++;
     if (startTime) startTime -= 10000;
+    penaltyFx();
     checkWin(); render();
     if (puz.nums[path[path.length - 1]] && !won) hitFx(path[path.length - 1]);
     const c = cells[path[path.length - 1]];
     c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint');
+  }
+
+  // "+0:10" rises beside the clock, so the hint's cost is visible.
+  function penaltyFx() {
+    const el = document.createElement('span');
+    el.className = 'pen'; el.setAttribute('aria-hidden', 'true'); el.textContent = '+' + fmt(10000);
+    $('timer').after(el);
+    setTimeout(() => el.remove(), 1200);
   }
 
   // In the Android app with ads, hints are rationed: FREE_HINTS a day across Daily and Ladder, then one
@@ -3493,7 +3517,7 @@ if (typeof module !== 'undefined') module.exports = ZapEngine;
   }
   // Version line at the bottom of Settings: the app's version and build number on Android,
   // otherwise the date and commit that build.sh stamps into WEB_BUILD.
-  const WEB_BUILD = '2026-12-22 · 32b0be7';
+  const WEB_BUILD = '2026-12-22 · ff8926f';
   function showVersion() {
     let v = '';
     try { if (bridge && bridge.appVersion) v = t('version', { v: bridge.appVersion() }); } catch (_) {}
